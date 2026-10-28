@@ -1,7 +1,7 @@
 # Liam Vu portfolio: agent notes
 
 A TTC-themed portfolio for Liam Vu (@liamvutoronto), "The Urban Planning Influencer".
-Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger) and Lenis. No framework.
+Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 3D stations). No framework.
 
 ## Commands
 - `npm install`
@@ -36,11 +36,21 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger) and Lenis. No framework.
   boarding buttons (`.tile-btn`) live inside `#platform .wall` and `layTiles()` snaps them to the tile grid as 2x1 slabs that
   `glass.js` draws (`setButtons`, `buttonState`). Never position them against `#home`: that section is ~7,000px tall.
   Measure walls with `offsetWidth/Height`, not `getBoundingClientRect`, because the platform is scaled while waiting
+  (this is now the flat fallback; the 3D intro is `src/intro3d.js`)
+- `src/subway.js`: the only door between the page and the 3D stations. `giveUp()` closes them for good and everything
+  falls back to the drawn walls, train and ride (no WebGL 2, software rendering, failed download, lost graphics card,
+  or the visitor pressed Board and waited 8 s). `?flat` forces the flat site. Any new 3D feature needs its flat twin
+- `src/world/`: one three.js scene, in metres, seen from different places by the intro, the headers and the ride; one canvas
+  that moves between them. `index.js` physics, camera, timelines; `station.js` the platform and its liveries, posters;
+  `train.js` the Toronto Rocket; `post.js` shutter blur, bloom, film; `textures.js` tiles, signs, decals.
+  CC0 photographs in `public/world/`. The train stops 6.6 s in (`ARRIVE.T`), matched to `public/audio/train-arrive.mp3`: change both or neither
+- Headless Chromium may get the flat site (software rendering); to be sure of filming the 3D one, launch with `--use-angle=swiftshader
+  --enable-unsafe-swiftshader --ignore-gpu-blocklist` and strip `failIfMajorPerformanceCaveat` in an init script
 - `src/ride.js`: transitions, chosen by the destination's mode: `subway` (inside the car: doors, tunnel), `streetcar` (stop, Flexity pulls in), `bike` (green lane, cyclist)
 - `src/kit.js`: SVG drawings (Toronto Rocket, Flexity, cyclist, stop pole, skyline)
 - `src/content.js`: Instagram embeds (lazy), YouTube facades, counters, seams, credits, fitted station names
 - `src/data.js`: reels, art posts and the station list. Optional `FEED_URL` (Behold.so JSON) makes the reels update automatically
-- `src/audio.js`: synthesized chimes, off by default
+- `src/audio.js`: real TTC recordings (arrival, chimes, doors, car), synthesized horn, gong and room tone
 - `src/glass.js`: WebGL Vitrolite tile walls (per-tile refraction, bevel light, sheen). Palettes per station are the real
   1954/1963 TTC schemes in `src/data.js` (`after`, `tile`, `trimName`); CSS tiles are the fallback without WebGL
 - `src/art.js`: station signs, Museum columns, reel cards + player dialog, sketch-to-paint reveals, line maps, next-stop maps

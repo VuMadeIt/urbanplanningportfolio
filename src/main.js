@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { stations } from './data.js';
 import { runIntro } from './intro.js';
+import { runIntro3D } from './intro3d.js';
+import { world3D, worldReady, headerWorld, whenFlat } from './subway.js';
 import { ride, isRiding, skipRide, ridingTo } from './ride.js';
 import { sound, choir } from './audio.js';
 import { startLiveStats } from './stats.js';
@@ -95,7 +97,8 @@ function setStation(id) {
 function arrive(id, { assemble = false } = {}) {
   const el = document.getElementById(id);
   fitNames(el);
-  glassFor(el, { assemble });
+  if (world3D.on) { if (!isRiding() && !intro) headerWorld(id); }
+  else glassFor(el, { assemble });
   requestAnimationFrame(() => { ScrollTrigger.refresh(); lenis?.resize(); sizeLines(el); revealVisible(); });
   announcer.textContent = id === 'home' ? 'Liam Vu station' : `Arriving at ${byId[id].name}`;
 }
@@ -277,7 +280,7 @@ buildSeams();
 enableLineMaps();
 enableJumps(() => lenis);
 
-if (html.classList.contains('is-intro') && start === 'home') {
+function flatIntro() {
   const platform = document.getElementById('platform');
   bar.inert = true;
   car.inert = true;
@@ -299,12 +302,58 @@ if (html.classList.contains('is-intro') && start === 'home') {
     },
     onSkip: () => document.querySelector('.greet')?.focus({ preventScroll: true }),
   });
+}
+
+function worldIntro() {
+  bar.inert = true;
+  car.inert = true;
+  const hero = document.querySelector('#home .hero--subway');
+  arrive('home');
+  lenis?.stop();
+  intro = runIntro3D({
+    ready: worldReady,
+    hero,
+    onBoarded: ({ rolling = false } = {}) => {
+      intro = null;
+      lenis?.start();
+      bar.inert = false;
+      car.inert = false;
+      document.getElementById('platform')?.remove();
+      if (current === 'home') {
+        if (!rolling) arrive('home');
+        requestAnimationFrame(() => { ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); });
+        greet();
+      }
+      paintBar();
+    },
+    onSkip: () => document.querySelector('.greet')?.focus({ preventScroll: true }),
+  });
+}
+
+// If the 3D station cannot run, everything falls back to the drawn one, wherever the visitor is
+whenFlat(() => {
+  if (intro?.cancel) {
+    const pressed = intro.cancel();
+    if (pressed === null) return;
+    intro = null;
+    flatIntro();
+    if (pressed >= 0) document.querySelectorAll('#platform .tile-btn')[pressed].click(); // they have boarded once already
+    return;
+  }
+  const el = document.getElementById(current);
+  fitNames(el);
+  glassFor(el);
+});
+
+if (html.classList.contains('is-intro') && start === 'home') {
+  if (world3D.on) worldIntro(); else flatIntro();
 } else {
   html.classList.remove('is-intro');
   document.getElementById('platform')?.remove();
   setStation(start);
   arrive(start, { assemble: true });
   revealHero(start);
+  worldReady.then((w) => { if (w && !isRiding()) headerWorld(current); });
 }
 
 /* ---------------- Secret door: type "olivia" anywhere ---------------- */

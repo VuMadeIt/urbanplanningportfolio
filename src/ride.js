@@ -1,8 +1,9 @@
 import gsap from 'gsap';
 import { stations } from './data.js';
 import { streetcarSVG, streetcarDoorX, streetcarWidth, STREETCAR, cyclistSVG, poseCyclist, skylineSVG, stopPoleSVG } from './kit.js';
-import { chimeClose, chimeOpen, gong, bell, say, rideSound, outdoors } from './audio.js';
+import { chimeClose, chimeOpen, doorsMove, gong, bell, say, rideSound, outdoors } from './audio.js';
 import { reduced } from './content.js';
+import { world3D, headerWorld, onPlatform } from './subway.js';
 
 const DOORS = { shrine: 'doors-right', home: 'doors-right', social: 'doors-right', art: 'doors-left', about: 'doors-left', contact: 'doors-left' };
 let firstRide = true;
@@ -28,7 +29,7 @@ export function ride(fromId, toId, { swap, reveal, speed = 1 }) {
   target = toId;
   if (reduced.matches) return fade(to, swap, reveal);
   const kind = to.mode;
-  const run = kind === 'bike' ? bikeRide : kind === 'streetcar' ? streetcarRide : subwayRide;
+  const run = kind === 'bike' ? bikeRide : kind === 'streetcar' ? streetcarRide : world3D.live ? subwayRide3D : subwayRide;
   const tl = run(from, to, swap, reveal);
   tl.timeScale(speed);
   return tl;
@@ -100,6 +101,48 @@ function stationWall(s, cls) {
 
 function lineMap(fromId, toId) {
   return `<ol class="ride-map">${order.map((id) => `<li class="${id === toId ? 'is-to' : ''}${id === fromId ? ' is-from' : ''}"><span>${byId[id].name}</span></li>`).join('')}</ol>`;
+}
+
+/* The 3D ride: the station you leave, the tunnel and the station you reach are one continuous shot */
+function subwayRide3D(from, to, swap, reveal) {
+  const w = world3D.live;
+  const fromPlatform = onPlatform(from.id);
+  const lands = !!document.querySelector(`#${to.id} .hero--subway`);
+  const { el, end } = begin(`
+    <div class="ride-world"></div>
+    <div class="ride-top">
+      <p class="ride-led"><span class="ride-led-a">${to.hidden ? 'Unscheduled stop' : 'Next station'}</span> <span class="ride-led-b">${to.name}</span></p>
+      ${lineMap(from.id, to.id)}
+    </div>`, 'ride--world');
+  const top = el.querySelector('.ride-top');
+  const marker = el.querySelector('.ride-map .is-to') || document.createElement('i');
+  const announce = firstRide ? ['stand-clear', `next-${to.id}`] : [`next-${to.id}`];
+  // the recorded "stand clear" call brings its own chime
+  if (!firstRide) chimeClose();
+  say(announce, { delay: firstRide ? 0 : 0.5 });
+  firstRide = false;
+  w.mount(el.querySelector('.ride-world'), from.id);
+  active = w.ride(from.id, to.id, {
+    fromPlatform,
+    onDoorsShut: () => doorsMove(),
+    onMove: () => rideSound(2.5 / (active?.timeScale() || 1)),
+    swap,
+    onArrive: () => { el.querySelector('.ride-led-a').textContent = 'Arriving at'; chimeOpen(); doorsMove(0.2); },
+    onDone: () => {
+      el.style.opacity = '';
+      end();
+      headerWorld(to.id);
+      reveal?.();
+    },
+  });
+  active.fromTo(top, { yPercent: -100 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }, 0.3)
+    .fromTo(marker, { '--fill': 0 }, { '--fill': 1, duration: 2.4, ease: 'power2.inOut' }, 1)
+    .to(top, { yPercent: -100, duration: 0.4, ease: 'power2.in' }, '-=0.75');
+  if (!lands) active.to(el, { opacity: 0, duration: 0.45, ease: 'none' }, '-=0.45');
+  // start on a fresh frame, or the work of setting up would eat the first part of the ride
+  const tl = active.pause();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); }));
+  return active;
 }
 
 function subwayRide(from, to, swap, reveal) {
