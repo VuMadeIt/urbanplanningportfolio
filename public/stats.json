@@ -1,9 +1,9 @@
 {
   "instagram": {
     "liamvutoronto": {
-      "followers": 631,
-      "following": 545,
-      "posts": 33
+      "followers": 681,
+      "following": 556,
+      "posts": 34
     },
     "liamvuart": {
       "followers": 457,
@@ -77,11 +77,11 @@
     "note": "From his Monumental role on LinkedIn"
   },
   "totals": {
-    "followers": 2398
+    "followers": 2448
   },
-  "updated": "2026-11-28T23:12:29.233Z",
+  "updated": "2026-11-29T03:52:12.248Z",
   "ok": {
-    "instagram:liamvutoronto": false,
+    "instagram:liamvutoronto": true,
     "instagram:liamvuart": false,
     "reels": 11,
     "youtube": true
