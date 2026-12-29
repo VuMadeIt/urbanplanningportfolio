@@ -18,7 +18,7 @@ const KNOBS = [
 ];
 const LIVE = Object.fromEntries(KNOBS.map(([k, , o]) => [k, o[0][0]]));
 const LOOKS = [
-  ['Live site', 'What is online now', {}],
+  ['Main site', 'The design as built', {}],
   ['Signage', 'Big capitals, square, loud', { type: 'signage', corners: 'square', accent: 'ink', layout: 'top', line: 'train' }],
   ['Gallery', 'Quiet, warm, lots of air', { type: 'light', page: 'warm', space: 'airy', nav: 'text', accent: 'ink' }],
   ['Recruiter', 'Everything in one minute', { header: 'short', order: 'work', line: 'table', space: 'tight', nav: 'text' }],
@@ -45,7 +45,7 @@ export function openLab({ refresh }) {
         <fieldset class="lab-looks"><legend>Start from a look</legend>${LOOKS.map(([n, d], i) => `<button type="button" data-look="${i}"><b>${n}</b><small>${d}</small></button>`).join('')}</fieldset>
         ${KNOBS.map(([k, label, opts]) => `<fieldset data-knob="${k}"><legend>${label}</legend><div class="lab-seg">${opts.map(([v, n]) => `<label><input type="radio" name="lab-${k}" value="${v}"><span>${n}</span></label>`).join('')}</div></fieldset>`).join('')}
       </div>
-      <footer><button type="button" data-lab-hold>Hold to see live site</button><button type="button" data-lab-shuffle>Surprise me</button><button type="button" data-lab-copy>Copy choices</button></footer>
+      <footer><button type="button" data-lab-hold>Hold to see main site</button><button type="button" data-lab-shuffle>Surprise me</button><button type="button" data-lab-copy>Copy choices</button></footer>
     </div>`;
   document.body.append(el);
   const tab = el.querySelector('.lab-tab'), panel = el.querySelector('.lab-panel');
@@ -94,7 +94,7 @@ export function openLab({ refresh }) {
       setTimeout(() => { copy.textContent = 'Copy choices'; }, 1600);
     }
   });
-  // hold to compare with the live site
+  // hold to compare with the main site
   const hold = el.querySelector('[data-lab-hold]');
   const down = (e) => { if (e.type === 'keydown' && ![' ', 'Enter'].includes(e.key)) return; e.preventDefault(); wear(LIVE); hold.classList.add('is-held'); };
   const up = () => { if (hold.classList.contains('is-held')) { hold.classList.remove('is-held'); wear(state); } };

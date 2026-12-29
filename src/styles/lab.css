@@ -28,10 +28,11 @@
 @media (hover: hover) and (pointer: fine) { .lab-looks button:not([aria-pressed='true']):hover, .lab-panel footer button:not([data-lab-hold]):hover { background: #e2dfd9; } }
 
 /* on a wide screen the page moves over, so the panel never covers what you are judging */
-@media (min-width: 1100px) {
+@media (min-width: 1240px) {
   .lab-open body { margin-right: 344px; }
   .lab-open .bar { right: 344px; }
-  .lab-open .linemap a { padding-inline: 12px; }
+  .lab-open .bar { white-space: nowrap; }
+  .lab-open .linemap a { padding-inline: 8px; }
   .lab-open .reel-track, .lab-open .track-buttons { --side: var(--m); padding-inline: var(--m); }
   .lab-open .lab { top: 16px; } .lab-open .lab-panel { height: 100%; max-height: none; }
   [data-lab-nav='float'].lab-open .bar { left: calc(50% - 172px); right: auto; width: min(1080px, calc(100% - 372px)); }
