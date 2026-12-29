@@ -132,19 +132,30 @@ export function panelNormal() {
 export function nameMask(text) {
   const label = text.toUpperCase();
   const probe = document.createElement('canvas').getContext('2d');
-  const size = 300, cap = size * 0.7;
-  probe.font = `600 ${size}px ${FONT}`;
-  probe.letterSpacing = '-6px';
-  const w = probe.measureText(label).width;
+  const size = 300, cap = size * 0.7, stem = size * 0.142, gap = -6;
+  // Jost's J is a bare stroke, so PROJECTS reads PROIECTS. This wall gets a J with a hook.
+  const J = size * 0.37;
+  const type = (x, k) => { x.font = `600 ${size * k}px ${FONT}`; x.letterSpacing = `${gap * k}px`; };
+  type(probe, 1);
+  const parts = label.split(/(J)/).filter(Boolean).map((t) => ({ t, w: t === 'J' ? J : probe.measureText(t).width }));
+  const w = parts.reduce((sum, p) => sum + p.w, 0);
   const W = 2048, H = Math.max(64, Math.round((W * cap) / w));
   const t = canvasTexture(W, H, (x) => {
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    const k = (W - 16) / w;
-    x.font = `600 ${size * k}px ${FONT}`;
-    x.letterSpacing = `${-6 * k}px`;
-    x.fillStyle = '#fff';
+    const k = (W - 16) / w, base = H - (H - cap * k) / 2;
+    type(x, k);
+    x.fillStyle = x.strokeStyle = '#fff';
     x.textBaseline = 'alphabetic';
-    x.fillText(label, 8, H - (H - cap * k) / 2);
+    let at = 8;
+    for (const p of parts) {
+      if (p.t === 'J') {
+        const r = J * 0.36 * k, right = at + (J - stem * 0.95) * k;
+        x.lineWidth = stem * k;
+        x.beginPath(); x.moveTo(right, base - cap * k); x.lineTo(right, base - r - (stem / 2) * k);
+        x.arc(right - r, base - r - (stem / 2) * k, r, 0, Math.PI * 0.86); x.stroke();
+      } else x.fillText(p.t, at, base);
+      at += p.w * k;
+    }
   }, { srgb: false });
   t.aspect = W / H;
   return t;
@@ -212,42 +223,5 @@ export function trainDecals() {
     x.fillStyle = '#ffc72c'; x.fillRect(0, 300, 1024, 90);
     x.fillStyle = '#121212'; x.font = `600 52px ${FONT}`; x.fillText('Please stand clear of the doors', 512, 348);
     x.fillStyle = '#fff'; x.fillRect(0, 400, 1024, 112);
-  });
-}
-
-/** The cab: black mask, big windshield, amber destination, silver chin. */
-export function cabFace() {
-  return canvasTexture(512, 512, (x, W, H) => {
-    x.fillStyle = '#b9bdc2'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#08090a';
-    x.beginPath(); x.moveTo(20, 40); x.lineTo(492, 40); x.lineTo(500, 300); x.quadraticCurveTo(256, 380, 12, 300); x.closePath(); x.fill();
-    x.fillStyle = '#ffa31a'; x.font = `600 40px ${FONT}`; x.textAlign = 'center'; x.fillText('LIAM VU', 256, 82);
-    x.fillStyle = '#1b2126';
-    x.fillRect(36, 110, 130, 176); x.fillRect(186, 110, 140, 200); x.fillRect(346, 110, 130, 176);
-    x.fillStyle = '#da251d'; x.font = `700 italic 52px ${FONT}`; x.fillText('TTC', 256, 420);
-    x.fillStyle = '#0c0c0d'; x.fillRect(16, 372, 100, 62); x.fillRect(396, 372, 100, 62); x.fillRect(0, 470, 512, 42);
-  });
-}
-
-/** Car cards: the strip of ads above the windows is Liam's own work. */
-export async function carCards(sources) {
-  const imgs = await Promise.all(sources.map((s) => new Promise((ok) => {
-    const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = s;
-  })));
-  const grounds = ['#f4f0e6', '#ffc72c', '#da251d', '#0b4ea2'];
-  return canvasTexture(2048, 256, (x, W, H) => {
-    const n = 4, w = W / n;
-    for (let i = 0; i < n; i++) {
-      x.fillStyle = grounds[i]; x.fillRect(i * w, 0, w, H);
-      for (let j = 0; j < 2; j++) {
-        const im = imgs[(i * 2 + j) % imgs.length];
-        if (!im) continue;
-        const bw = w / 2 - 18, bh = H - 28;
-        const k = Math.max(bw / im.width, bh / im.height);
-        const sw = bw / k, sh = bh / k;
-        x.drawImage(im, (im.width - sw) / 2, (im.height - sh) * 0.35, sw, sh, i * w + 12 + j * (w / 2 - 6), 14, bw, bh);
-      }
-      x.fillStyle = '#4a4d50'; x.fillRect(i * w - 3, 0, 6, H);
-    }
   });
 }

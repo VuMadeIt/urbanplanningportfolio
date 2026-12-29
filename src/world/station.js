@@ -11,8 +11,10 @@ export const HALL = { half: 18, wallZ: -3.6, trackZ: -1.75, depth: 7, nearTrackZ
 const POSTERS = {
   home: ['/media/art-sneaky-dees.jpg', '/media/reels/Db52C25Sbgu.jpg', '/media/art-yonge-dundas-workshop.jpg', '/media/art-duncan-portrait.jpg'],
   social: ['/media/reels/DYXmxBVxKOs.jpg', '/media/reels/Ddr26Xez5Mc.jpg', '/media/reels/DaLjq-hikR0.jpg', '/media/reels/DcOkmuiymGW.jpg'],
+  'case-studies': ['/media/art-yzd-experience-centre.jpg', '/media/reels/DaLjq-hikR0.jpg', '/media/trca-wetland.jpg', '/media/reels/DZ1i4ONktqW.jpg'],
+  projects: ['/media/reels/DcOkmuiymGW.jpg', '/media/podcast-plannerama.jpg', '/media/art-yonge-dundas-workshop.jpg', '/media/reels/DZ51Bq-R6Ep.jpg'],
   art: ['/media/art-duncan-portrait.jpg', '/media/art-reference-library.jpg', '/media/art-sneaky-dees.jpg', '/media/art-yonge-dundas-workshop.jpg'],
-  contact: ['/media/liam-podium.jpg', '/media/reels/DaSmR4MSPtL.jpg', '/media/art-action-live-painting.jpg', '/media/reels/DZ51Bq-R6Ep.jpg'],
+  contact: ['/media/liam-podium.jpg', '/media/liam-headshot.jpg', '/media/art-action-live-painting.jpg', '/media/reels/DZ51Bq-R6Ep.jpg'],
 };
 export const postersFor = (id) => POSTERS[id] || POSTERS.home;
 
@@ -26,7 +28,7 @@ function wallMaterial(maps, tex) {
     uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: HALL.trimLow },
   };
   const m = new THREE.MeshStandardMaterial({ normalMap: maps.normal, roughness: 0.1, metalness: 0, envMapIntensity: 1.5 });
-  m.normalScale.set(0.8, 0.8);
+  m.normalScale.set(0.3, 0.3);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
@@ -45,10 +47,10 @@ function wallMaterial(maps, tex) {
         float trim = step(uTrimLow, vAt.y);
         float grime = texture2D(uGrime, vec2(vAt.x * .11, vAt.y * .19)).r;
         float low = smoothstep(1.0, -1.2, vAt.y);
-        vec3 c = mix(uWall, uTrim, trim) * (.93 + .12 * tileInfo.r);
+        vec3 c = mix(uWall, uTrim, trim) * (.97 + .05 * tileInfo.r);
         c = mix(c, uInk * (.9 + .2 * tileInfo.r), ink);
-        c = mix(c, mix(vec3(.30, .285, .27), uTrim * .55, trim), tileInfo.g * .8);
-        c *= mix(1., .80, smoothstep(.25, .6, grime)) * mix(1., .42, low);
+        c = mix(c, mix(vec3(.44, .43, .41), uTrim * .55, trim), tileInfo.g * .8);
+        c *= mix(1., .96, smoothstep(.25, .6, grime)) * mix(1., .55, low);
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', `
         float roughnessFactor = roughness + ink * .5 + tileInfo.g * .6 + smoothstep(.25, .7, grime) * .16 + low * .25;`)
@@ -145,6 +147,7 @@ export async function makeStation(tex) {
     mesh(uvMetres(g, 1 / 0.24), tactMat, 0, 0.003, z);
   }
   const conc = std({ map: tex.concrete, color: 0x8f8d88, roughness: 0.92, envMapIntensity: 0.4 });
+  const roof = std({ map: tex.concrete, color: 0xa3a099, roughness: 0.95, envMapIntensity: 0.4 });
   const dark = std({ map: tex.concrete, color: 0x3a3835, roughness: 0.95, envMapIntensity: 0.25 });
   const edgeGeo = new THREE.BoxGeometry(half * 2, 0.16, 0.1);
   mesh(edgeGeo, std({ color: 0x8c8a84, roughness: 0.6 }), 0, -0.085, 0.04);
@@ -166,7 +169,7 @@ export async function makeStation(tex) {
 
   /* ---- ceiling: slab, beams, pipes, and the tubes ---- */
   const slab = new THREE.PlaneGeometry(half * 2, 15.6); slab.rotateX(Math.PI / 2);
-  mesh(uvMetres(slab, 0.22), dark, 0, ceil, 4);
+  mesh(uvMetres(slab, 0.22), roof, 0, ceil, 4);
   const beams = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.34, 15.6), conc, 13);
   {
     const mt = new THREE.Matrix4();
@@ -202,18 +205,19 @@ export async function makeStation(tex) {
 
   /* ---- columns ---- */
   const blob = softShadow();
-  const contact = (w, d, x, z, o = 0.75) => {
+  const contact = (w, d, x, z, o = 0.75, into = group) => {
     const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
     const m = mesh(g, new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: o, depthWrite: false }), x, 0.004, z, { receive: false });
     m.renderOrder = 1;
+    into.add(m);
+    return m;
   };
   const COLZ = 2.6;
   const colX = [-15.4, -11, -6.7, -2.28, 2.36, 6.8, 11.2, 15.6];
-  const clad = new THREE.Group(), stone = new THREE.Group();
-  group.add(clad, stone);
-  const colMat = std({ normalMap: maps.normal, roughness: 0.2, color: 0x1c1c1e, envMapIntensity: 1.1 });
-  colMat.normalScale.set(0.5, 0.5);
-  const guard = std({ map: tex.steel, roughnessMap: tex.steelRough, metalness: 0.9, roughness: 0.6, color: 0xd0cfca, envMapIntensity: 2 });
+  const clad = new THREE.Group();
+  group.add(clad);
+  const colMat = std({ normalMap: maps.normal, roughness: 0.2, color: 0xe6e3dc, envMapIntensity: 0.9 });
+  colMat.normalScale.set(0.3, 0.3);
   const signTex = { value: columnSign('Liam Vu') };
   const signMat = std({ map: signTex.value, emissiveMap: signTex.value, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.25 });
   const plain = std({ color: 0x0d0d0e, roughness: 0.35 });
@@ -222,33 +226,11 @@ export async function makeStation(tex) {
     const p = box.attributes.position, n = box.attributes.normal, uv = box.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i)) / (TILE.w * TILE.cols) + 0.0625 / 2, p.getY(i) / (TILE.h * TILE.rows));
   }
-  const drum = new THREE.CylinderGeometry(0.21, 0.25, 2.75, 96, 1);
-  {
-    // flutes, as on the columns at Museum
-    const pos = drum.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z);
-      if (r < 0.1) continue;
-      const k = 1 - 0.1 * Math.abs(Math.sin(a * 12));
-      pos.setX(i, x * k); pos.setZ(i, z * k);
-    }
-    drum.computeVertexNormals();
-  }
-  const stoneMat = std({ map: tex.concrete, color: 0xe6c79a, roughness: 0.75 });
   for (const x of colX) {
     const c = new THREE.Mesh(box, colMat); c.position.set(x, ceil / 2, COLZ); c.castShadow = c.receiveShadow = true; clad.add(c);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const g = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.5, 0.035), guard);
-      g.position.set(x + sx * 0.175, 0.75, COLZ + sz * 0.175); clad.add(g);
-    }
     const plateMat = [plain, plain, plain, plain, signMat, signMat];
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.155, 0.03), plateMat);
     s.position.set(x, 2.02, COLZ + 0.2); clad.add(s);
-    const d = new THREE.Mesh(drum, stoneMat); d.position.set(x, 1.55, COLZ); d.castShadow = true; stone.add(d);
-    for (const [y, r, h] of [[0.1, 0.36, 0.2], [2.98, 0.33, 0.14], [3.12, 0.4, 0.16], [3.36, 0.36, 0.4]]) {
-      const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r * (y > 2.9 && y < 3 ? 0.72 : 1), h, 32), stoneMat);
-      g.position.set(x, y, COLZ); g.castShadow = true; stone.add(g);
-    }
     contact(1.15, 1.15, x, COLZ);
   }
 
@@ -307,11 +289,11 @@ export async function makeStation(tex) {
     const n = nameOf(skin);
     const maxW = portrait ? Math.min(5.2, span * 0.78) : 5.9, maxCap = portrait ? 0.95 : 1.32;
     const cap = Math.min(maxCap, maxW / n.aspect), w = cap * n.aspect;
-    const y = portrait ? 2.2 : 1.5;
+    const y = portrait ? 2.44 : 1.5;
     wallMat.userData.u.uRect.value.set(-w / 2, y - cap / 2, w, cap);
     const set = [...postersFor(skin.id)];
     const spots = portrait
-      ? [[-span * 0.215, 0.86], [span * 0.215, 0.86], [-4.6, 1.3], [4.6, 1.3], [-7, 1.3], [7, 1.3]]
+      ? [[-span * 0.2, 1.02], [-3.9, 1.3], [-5.6, 1.3], [4.6, 1.3], [-7, 1.3], [7, 1.3]]
       : [[-4.02, 1.42], [4.06, 1.42], [-8.4, 1.42], [8.4, 1.42], [-11.4, 1.42], [11.4, 1.42]];
     spots.forEach(([px, py], i) => {
       const p = posters[i], want = `${skin.id}${i}${portrait}${span.toFixed(2)}`;
@@ -319,8 +301,8 @@ export async function makeStation(tex) {
       p.visible = p.userData.has === want;
       artOf(set[i % set.length]).then((t) => {
         if (!t || p.userData.want !== want) return;
-        const small = portrait && i < 2;
-        hang(p, t, px, py, small ? span * 0.36 : 1.5, small ? 1.3 : 1.95);
+        const small = portrait && i < 1;
+        hang(p, t, px, py, small ? span * 0.42 : 1.5, small ? 1.62 : 1.95);
         p.userData.has = want;
         p.visible = true;
         group.userData.changed?.();
@@ -329,15 +311,14 @@ export async function makeStation(tex) {
   }
 
   return {
-    group, floor, floorMat, wallMat, tubes, rows, sign, signBox,
+    group, floor, floorMat, wallMat, tubes, rows, sign, signBox, contact,
     setSkin(s) {
       skin = s;
       const u = wallMat.userData.u;
       u.uWall.value = srgb(s.wall); u.uTrim.value = srgb(s.trim); u.uInk.value = srgb(s.ink);
       u.uName.value = nameOf(s);
-      colMat.color = srgb(s.trim);
+      colMat.color = srgb(s.wall);
       signMat.map = signMat.emissiveMap = signOf(s);
-      clad.visible = !s.columns; stone.visible = !!s.columns;
       layout();
     },
     /** width: how many metres of wall this screen can see */

@@ -8,7 +8,7 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - `npm run dev`: dev server on http://localhost:5173
 - `npm run build` then `npm run preview`: production build in `dist/` (refreshes live counts first, never fails on them)
 - `npm run stats`: refresh `public/stats.json` (live follower/like/view counts) by hand; `npm run build:offline` skips it
-- `?nointro` skips the train intro; `#/social`, `#/case-studies`, `#/projects`, `#/art`, `#/about`, `#/contact` open a station directly
+- `?nointro` skips the opening; `?flat` forces the site without 3D; `?lab` (or `/lab.html`) opens the test site; `#/social`, `#/case-studies`, `#/projects`, `#/art`, `#/about`, `#/contact` open a station directly
 
 ## Deploy
 - Live: https://urbanplanningportfolio.vercel.app (Vercel project `lucasmadeits-projects/urbanplanningportfolio`, linked in `.vercel/`)
@@ -18,55 +18,37 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
   deployed copy, and keeps the newer one. Pull before pushing: the stats bot commits to `main` every 30 minutes
 - Pushing needs the `gh` token's `workflow` scope (`.github/workflows/stats.yml`)
 
-## Checks (dev-only, in `.taste-skill/tests/`)
-- `node .taste-skill/tests/live/e2e.mjs [url] [--phone]`: rides the whole site (intro, every station, back, reel player,
-  stops sheet, shrine, sound toggle, deep link, live counts), and fails on any failed request or console error
-- `node .taste-skill/tests/mobile/audit.mjs [--shots] [--sizes=390x844,768x1024] [--only=social,art]`: phone/tablet
-  overflow, 2-word text columns, small text, small tap targets
-- `node .taste-skill/tests/mobile/hero.mjs [--shots]`: anything in a hero cut off, incl. short phones and landscape
-- `node .taste-skill/tests/tiles/vp.mjs`: intro boarding buttons fully on screen at ten viewports
-- `python .taste-skill/tests/live/links.py`: outbound links (LinkedIn 999 and ListenNotes 403 are bot blocks, not dead links)
-- Station calls are made with Kokoro (`.taste-skill/raw/tts/make.py`); the current voice is `af_bella`. Check what a new
-  clip says with faster-whisper before shipping it (other spellings of "Vu" come out as "vous")
-
 ## Structure
-- `index.html`: all page content (every station is a `<section class="station">`, only `.is-current` shows when JS runs; without JS they all show stacked)
-- `src/main.js`: boot, hash router, Lenis, bar colour, hero entrances
-- `src/intro.js`: platform intro (train arrives, doors open, camera boards). It waits zoomed in on the wall; the two
-  boarding buttons (`.tile-btn`) live inside `#platform .wall` and `layTiles()` snaps them to the tile grid as 2x1 slabs that
-  `glass.js` draws (`setButtons`, `buttonState`). Never position them against `#home`: that section is ~7,000px tall.
-  Measure walls with `offsetWidth/Height`, not `getBoundingClientRect`, because the platform is scaled while waiting
-  (this is now the flat fallback; the 3D intro is `src/intro3d.js`)
-- `src/subway.js`: the only door between the page and the 3D stations. `giveUp()` closes them for good and everything
-  falls back to the drawn walls, train and ride (no WebGL 2, software rendering, failed download, lost graphics card,
-  or the visitor pressed Board and waited 8 s). `?flat` forces the flat site. Any new 3D feature needs its flat twin
-- `src/world/`: one three.js scene, in metres, seen from different places by the intro, the headers and the ride; one canvas
-  that moves between them. `index.js` physics, camera, timelines; `station.js` the platform and its liveries, posters;
-  `train.js` the Toronto Rocket; `post.js` shutter blur, bloom, film; `textures.js` tiles, signs, decals.
-  CC0 photographs in `public/world/`. The train stops 6.6 s in (`ARRIVE.T`), matched to `public/audio/train-arrive.mp3`: change both or neither
-- Headless Chromium may get the flat site (software rendering); to be sure of filming the 3D one, launch with `--use-angle=swiftshader
-  --enable-unsafe-swiftshader --ignore-gpu-blocklist` and strip `failIfMajorPerformanceCaveat` in an init script
-- `src/ride.js`: transitions, chosen by the destination's mode: `subway` (inside the car: doors, tunnel), `streetcar` (stop, Flexity pulls in), `bike` (green lane, cyclist)
-- `src/kit.js`: SVG drawings (Toronto Rocket, Flexity, cyclist, stop pole, skyline)
-- `src/content.js`: Instagram embeds (lazy), YouTube facades, counters, seams, credits, fitted station names
-- `src/data.js`: reels, art posts and the station list. Optional `FEED_URL` (Behold.so JSON) makes the reels update automatically
-- `src/audio.js`: real TTC recordings (arrival, chimes, doors, car), synthesized horn, gong and room tone
-- `src/glass.js`: WebGL Vitrolite tile walls (per-tile refraction, bevel light, sheen). Palettes per station are the real
-  1954/1963 TTC schemes in `src/data.js` (`after`, `tile`, `trimName`); CSS tiles are the fallback without WebGL
-- `src/art.js`: station signs, Museum columns, reel cards + player dialog, sketch-to-paint reveals, line maps, next-stop maps
-- Type: Jost = TTC signage (station names, places, nav, map stops); Fraunces = Liam's voice (greeting, section titles, quotes, labels)
-- Art images come from Liam's Instagram posts (`/p/<code>/media/?size=l`), cropped to the work; raw downloads live in `.taste-skill/raw/` (not shipped)
-- Pencil-sketch versions of photos are in `public/media/sketch/` (generated with PIL); `public/media/brush-reveal.png` is the brush mask sprite
-- `public/media/`: downloaded photos and clips; `credits.json` records source and licence and feeds the credits list
+- `index.html`: all page content (every station is a `<section class="station">`, only `.is-current` shows when JS runs; without JS they show stacked)
+- `resume.html`: one-page printable résumé. Its facts repeat `index.html`: change both together
+- `/lab.html` is the test site. It is generated from `index.html` by `vite.config.js`, so it never drifts. `src/lab.js` holds the
+  options and looks, `src/styles/lab.css` what each does (`data-lab-*` on `<html>`). To make an option live, move its CSS into the real stylesheets
+- `src/main.js`: boot, hash router, Lenis, hero entrances
+- `src/intro.js`: the opening. You sit in the subway car, choose sound or no sound, the train stops, you stand up and walk out to
+  the name on the wall. Always has a Skip
+- `src/ride.js`: every trip between stations is by subway (doors, tunnel, doors)
+- `src/subway.js`: the only door between the page and the 3D. `giveUp()` closes it for good and the page uses still pictures
+  (no WebGL 2, software rendering, failed download, lost graphics card). Any new 3D feature needs its flat twin
+- `src/world/`: one three.js scene in metres, one canvas that moves between opening, ride and headers. `index.js` camera and
+  timelines, `station.js` platform and posters, `train.js` the car and its ad cards, `people.js` passengers, `post.js`, `textures.js`
+- `src/parts.js`: reels, player, experience and conference lines. `src/content.js`: embeds, YouTube, credits. `src/audio.js`: sound
+- `src/data.js`: reels and the station list (one accent colour each). Optional `FEED_URL` (Behold.so JSON) updates the reels
 
-## Design rules (taste-skill, in `.devin/skills/taste-skill`)
-- One family (Jost Variable), five sizes, square buttons, no gradients, no shadows at rest, no eyebrows, no monospace
+## Generated pictures (dev server must run on :5173)
+- `node scripts/stills.mjs wide` and `tall` (optionally `contact,art`): `public/world/stills/`, the flat twin of the 3D.
+  Rerun after any change to the station, car, posters or people
+- `node scripts/ad-cards/render.mjs`: `public/world/cards.webp`, the ads above the windows. Slots are 3.2:1. Only use pictures
+  that are naturally long; never stretch
+- People are Microsoft Rocketbox avatars (MIT), reduced and compressed, in `public/world/people/`
+
+## Design rules
+- One system for every station (`src/styles/tokens.css`): Jost only, white page, black bar, TTC yellow, one accent per station (`--tint`)
+- Plain white tile and simple type; no shine, no per-station styles, no eyebrows, no monospace, no shadows at rest
 - Station names are each station's `h1`; section titles are `h2`
-- Gate: `node .devin/skills/taste-skill/scripts/lint.mjs index.html src` and
-  `node .devin/skills/taste-skill/scripts/inspect.mjs "http://localhost:5173/?nointro#/<station>" --allow late-title`
-  (`late-title` is allowed on station deep links: the meter reads the first `h1` in the document, which belongs to a hidden station)
-- Dev film harness: `node .taste-skill/shots.mjs <plan.json>` (see `.taste-skill/*.json`); supports wait, click, eval, wheel, key, clickAt, tap, back, log, shot
-- Persona test reports and plans live in `.taste-skill/tests/<persona>/` (recruiter, phone, artdirector, a11y, chaos)
+- `node .devin/skills/taste-skill/scripts/lint.mjs index.html src`: focus rings, inset button outlines, list rules and the test
+  panel are known, accepted hits
+- Headless Chromium gets the flat site. To see the 3D: `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`
+  and strip `failIfMajorPerformanceCaveat` in an init script
 
 ## Live counts
 - `scripts/fetch-stats.mjs` reads public pages: Instagram followers (both accounts) and reel likes from share tags,
@@ -78,4 +60,4 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 
 ## Facts on the page
 All facts come from Liam's LinkedIn, Instagram, YouTube, CIP, TRCA and Monumental pages (October 2026).
-Follower counts live in `index.html` (Social station) and should be refreshed by hand.
+Ask Liam before changing a job title or date. TRCA photos are TRCA's copyright: confirm permission before launch.

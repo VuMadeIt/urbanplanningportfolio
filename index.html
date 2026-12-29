@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Liam Vu · The Urban Planning Influencer</title>
-  <meta name="description" content="Liam Vu is The Urban Planning Influencer: a Toronto urban planning student, engagement professional, content creator and artist. Ride the line through his social media, case studies, projects and art.">
+  <meta name="description" content="Liam Vu is an urban planning student, community engagement professional and video maker in Toronto. See his experience, case studies, reels and art, or get in touch about a role.">
   <meta name="theme-color" content="#141414">
   <meta property="og:title" content="Liam Vu · The Urban Planning Influencer">
-  <meta property="og:description" content="Urban planning student, content creator and artist in Toronto. All aboard.">
+  <meta property="og:description" content="Planning student, engagement professional and video maker in Toronto. All aboard.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://urbanplanningportfolio.vercel.app/world/stills/home-wide.webp">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script>
     (function (d) {
       d.classList.add('js');
       var h = location.hash.replace(/^#\/?/, '');
-      if (!h && !/nointro/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('is-intro');
+      if (!h && !d.hasAttribute("data-lab") && !/nointro/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('is-intro');
     })(document.documentElement);
   </script>
   <link rel="stylesheet" href="/src/styles/main.css">
@@ -23,833 +24,392 @@
   <a class="skip" href="#main" data-skip>Skip to content</a>
 
   <header class="bar" id="bar">
-    <a class="wordmark" href="#/" data-ride="home" aria-label="Liam Vu, home station">
-      <span class="wordmark-name">Liam Vu</span>
-    </a>
+    <a class="wordmark" href="#/" data-ride="home" aria-label="Liam Vu, home"><span class="bullet" aria-hidden="true">1</span>Liam Vu</a>
     <nav class="linemap" aria-label="Stations">
-      <ol class="linemap-list">
-        <li><a href="#/" data-ride="home" data-mode="subway">Liam Vu</a></li>
-        <li><a href="#/social" data-ride="social" data-mode="subway">Social</a></li>
-        <li><a href="#/case-studies" data-ride="case-studies" data-mode="bike">Case studies</a></li>
-        <li><a href="#/projects" data-ride="projects" data-mode="streetcar">Projects</a></li>
-        <li><a href="#/art" data-ride="art" data-mode="subway">Art</a></li>
-        <li><a href="#/contact" data-ride="contact" data-mode="subway">Contact</a></li>
+      <ol>
+        <li><a href="#/" data-ride="home">Liam Vu</a></li>
+        <li><a href="#/social" data-ride="social">Social</a></li>
+        <li><a href="#/case-studies" data-ride="case-studies">Case studies</a></li>
+        <li><a href="#/projects" data-ride="projects">Projects</a></li>
+        <li><a href="#/art" data-ride="art">Art</a></li>
+        <li><a href="#/contact" data-ride="contact">Contact</a></li>
       </ol>
     </nav>
     <div class="bar-tools">
-      <button class="sound" type="button" aria-pressed="false" data-sound>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound-wave" d="M16 8.5c1 1 1.5 2.2 1.5 3.5s-.5 2.5-1.5 3.5M18.5 6c1.7 1.6 2.5 3.7 2.5 6s-.8 4.4-2.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span class="sound-label">Sound off</span>
-      </button>
+      <button class="sound" type="button" aria-pressed="false" aria-label="Sound" data-sound><svg class="i i-on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="i i-off" aria-hidden="true"><use href="#i-mute"/></svg></button>
+      <a class="btn btn--yellow bar-hire" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Hire Liam</a>
       <button class="stops-toggle" type="button" aria-expanded="false" aria-controls="stops-sheet">Stops</button>
     </div>
   </header>
 
   <div class="stops-sheet" id="stops-sheet" role="dialog" aria-modal="true" aria-label="Stops on the Liam Vu Line" data-lenis-prevent hidden>
-    <p class="stops-sheet-title">Liam Vu Line</p>
-    <ol class="stops-sheet-list">
-      <li><a href="#/" data-ride="home"><span>Liam Vu</span><small>Home</small></a></li>
-      <li><a href="#/social" data-ride="social"><span>Social</span><small>Subway</small></a></li>
-      <li><a href="#/case-studies" data-ride="case-studies"><span>Case studies</span><small>Bike lane</small></a></li>
-      <li><a href="#/projects" data-ride="projects"><span>Projects</span><small>Streetcar</small></a></li>
-      <li><a href="#/art" data-ride="art"><span>Art</span><small>Subway, Museum</small></a></li>
-      <li><a href="#/contact" data-ride="contact"><span>Contact</span><small>Subway</small></a></li>
+    <ol>
+        <li><a href="#/" data-ride="home">Liam Vu</a></li>
+        <li><a href="#/social" data-ride="social">Social</a></li>
+        <li><a href="#/case-studies" data-ride="case-studies">Case studies</a></li>
+        <li><a href="#/projects" data-ride="projects">Projects</a></li>
+        <li><a href="#/art" data-ride="art">Art</a></li>
+        <li><a href="#/contact" data-ride="contact">Contact</a></li>
     </ol>
+    <a class="btn btn--yellow" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Hire Liam</a>
   </div>
 
   <main id="main">
 
-    <section class="station station--home is-current" id="home" data-mode="subway" data-title="Liam Vu">
+    <section class="station is-current" id="home">
 
       <div class="platform" id="platform">
-        <div class="wall wall--home" data-glass="home">
-          <div class="wall-trim"></div>
-          <h1 class="wall-name"><span class="wall-word">Liam</span> <span class="wall-word">Vu</span></h1>
-          <div class="wall-sign" aria-hidden="true">
-            <span class="wall-sign-line">1</span>
-            <span>Downsview Park</span>
-          </div>
-          <div class="intro-tools">
-            <button class="tile-btn" type="button" data-intro-sound><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg><span>Board with sound</span></button>
-            <button class="tile-btn tile-btn--ink" type="button" data-intro-quiet><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg><span>Board without sound</span></button>
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/car-tall.webp"><img src="/world/stills/car-wide.webp" width="1920" height="1080" alt=""></picture>
+        <div class="intro-tools" role="group" aria-label="Start the ride">
+          <p class="intro-sign"><span class="bullet">1</span> Next station: <strong>Liam Vu</strong></p>
+          <div class="intro-btns">
+            <button class="btn btn--yellow" type="button" data-intro-sound><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>With sound</button>
+            <button class="btn btn--paper" type="button" data-intro-quiet><svg class="i" aria-hidden="true"><use href="#i-mute"/></svg>No sound</button>
           </div>
         </div>
-        <button class="intro-skip" type="button" hidden>Skip intro</button>
-        <div class="track" aria-hidden="true"><span class="rail"></span><span class="rail"></span></div>
-        <div class="headlight" aria-hidden="true"></div>
-        <div class="train-wrap" aria-hidden="true"><div class="train" id="train"></div></div>
-        <div class="streaks" aria-hidden="true"></div>
-        <div class="edge"><div class="tactile"></div><div class="floor">
-          <p class="platform-line">The Urban Planning Influencer · Toronto</p>
-          <div class="arrivals">
-            <span class="arrivals-label">Next train</span>
-            <span class="arrivals-time" id="arrivals-time">1 min</span>
-          </div>
-        </div></div>
+        <button class="btn btn--paper intro-skip" type="button" hidden>Skip</button>
       </div>
 
-      <header class="hero hero--subway" id="car">
-        <div class="wall wall--home" data-glass="home">
-          <div class="wall-trim"></div>
-          <h1 class="wall-name station-name" tabindex="-1"><span class="wall-word">Liam</span> <span class="wall-word">Vu</span><span class="vh">, the Urban Planning Influencer</span></h1>
-          <p class="wall-sign" data-sign></p>
-        </div>
-        <div class="track"><span class="rail"></span><span class="rail"></span></div>
-        <div class="edge"><div class="tactile"></div><div class="floor">
-          <p class="hero-lead">The Urban Planning Influencer. Urban and Regional Planning student at TMU, content creator and painter, from Downsview, Toronto.</p>
-          <a class="next-sign" href="#/social" data-ride="social">Next: Social
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+      <header class="hero" id="hero-home">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/home-tall.webp"><img src="/world/stills/home-wide.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture>
+        <h1 class="hero-name" tabindex="-1">Liam Vu<span class="vh">, The Urban Planning Influencer</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">The Urban Planning Influencer. Planning student, community engagement professional and video maker in Toronto.</p>
+          <div class="hero-go"><a class="btn" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Email Liam</a><a class="btn btn--line" href="/resume.html">Résumé</a></div>
         </div></div>
       </header>
-
-      <div class="home-about" id="about-liam">
-      <section class="bio" aria-labelledby="bio-title">
-        <h2 class="vh" id="bio-title">About Liam</h2>
-        <ul class="bio-facts" data-reveal>
-          <li><strong>Based in</strong> Toronto, Canada</li>
-          <li><strong>Studying</strong> since 2024</li>
-          <li><strong>Reach him</strong> <a class="link" href="mailto:liamvuplanning@gmail.com">liamvuplanning<wbr>@gmail.com</a></li>
-        </ul>
-        <div class="bio-text">
-          <p class="bio-lead" data-reveal><img class="bio-portrait" src="/media/liam-portrait.jpg" width="480" height="480" alt="Portrait of Liam Vu" loading="lazy" decoding="async"><strong>Liam Vu</strong> is an award-winning planning student at TMU and a Council Director at the Ontario Professional Planners Institute.</p>
-          <div class="bio-cols">
-            <p data-reveal>He found planning in grade 12, when a developer came to his high school in Downsview to ask students what the old airport lands should become. Today he explains city-building to residents in person and to thousands of people online.</p>
-            <p data-reveal>Outside work and school you will find him volunteering with advocacy groups, at networking events, painting outdoors, learning K-pop choreography, or playing with his two-year-old brother, Duncan.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="stops-pair" aria-labelledby="pair-title">
-        <h2 class="section-title" id="pair-title" data-reveal>Home stop, school stop</h2>
-        <div class="pair">
-          <figure class="pair-a" data-paint><img src="/media/downsview-park-ttc-station-01.jpg" width="1600" height="1098" alt="Downsview Park station in north Toronto" loading="lazy" decoding="async"><figcaption>Downsview Park, near where he grew up.</figcaption></figure>
-          <figure class="pair-b" data-paint="ttc-line-1-subway-train-at-dundas-poster"><video muted loop playsinline preload="none" poster="/media/ttc-line-1-subway-train-at-dundas-poster.jpg" width="854" height="480" aria-hidden="true" data-autoplay><source src="/media/ttc-line-1-subway-train-at-dundas.webm" type="video/webm"></video><figcaption>Line 1 arriving at Dundas, a block from TMU.</figcaption></figure>
-        </div>
-      </section>
-
-      <section class="route" aria-labelledby="route-title">
-        <h2 class="section-title" id="route-title" data-reveal>Experience</h2>
-        <ol class="route-list lm lm--yellow">
-          <li class="route-stop" data-reveal><p class="route-when">April 2026 to now</p><span class="org-logo"><img src="/media/logos/monumental.png" width="80" height="80" alt="Monumental logo" loading="lazy" decoding="async"></span><div><h3>Monumental</h3><p>Junior Fellow, Social Media. Short-form video for a social purpose city-building firm, including work with Waterfront Toronto.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">2026 to 2027</p><span class="org-logo"><img src="/media/logos/oppi.png" width="80" height="80" alt="Ontario Professional Planners Institute logo" loading="lazy" decoding="async"></span><div><h3>Ontario Professional Planners Institute</h3><p>Council Director.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">Summer 2026</p><span class="org-logo"><img src="/media/logos/trca.png" width="80" height="80" alt="Toronto and Region Conservation Authority logo" loading="lazy" decoding="async"></span><div><h3>Toronto and Region Conservation Authority</h3><p>Watershed Planning and Ecosystem Science summer student and media intern.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">February 2025 to now</p><span class="org-logo org-logo--drawn"><svg viewBox="0 0 80 80" role="img" aria-label="Hand-drawn mark for Northcrest Developments"><g filter="url(#pencil-ink)"><circle cx="40" cy="40" r="31" fill="#1f3b5c"/><circle cx="40" cy="40" r="31" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><path d="M20 58c12 6 28 6 40 0" fill="none" stroke="#ffc72c" stroke-width="3.2" stroke-linecap="round"/></g><text x="40" y="46" text-anchor="middle" font-family="Jost Variable, Jost, sans-serif" font-weight="700" font-size="30" fill="#fff">N</text></svg></span><div><h3>Northcrest Developments</h3><p>YZD Senior Ambassador, Engagement, at the YZD Experience Centre in Downsview.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">Summer 2025</p><span class="org-logo"><img src="/media/logos/halton.png" width="80" height="80" alt="Halton Region logo" loading="lazy" decoding="async"></span><div><h3>Halton Region</h3><p>Environmental and Transportation Planning summer student.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">2025 to now</p><span class="org-logo"><img src="/media/logos/plazapops.png" width="80" height="80" alt="plazaPOPS logo" loading="lazy" decoding="async"></span><div><h3>plazaPOPS</h3><p>Founding Chair of the Youth Committee.</p></div></li>
-          <li class="route-stop" data-reveal><p class="route-when">July 2025</p><span class="org-logo"><img src="/media/logos/cip.png" width="80" height="80" alt="Canadian Institute of Planners logo" loading="lazy" decoding="async"></span><div><h3>ACTION 2025, CIP and OPPI</h3><p>Student volunteer and live painter at the national planning conference.</p></div></li>
-        </ol>
-      </section>
-
-      <section class="conf" aria-labelledby="conf-title">
-        <h2 class="section-title" id="conf-title" data-reveal>Conferences</h2>
-        <p class="conf-lead" data-reveal>He goes to planning conferences to learn, volunteer, paint and film them for students who can’t be there.</p>
-        <ol class="conf-list lm lm--green">
-          <li class="conf-stop" data-reveal>
-            <p class="conf-when">April 2025</p>
-            <span class="org-logo"><img src="/media/logos/oppi.png" width="80" height="80" alt="Ontario Professional Planners Institute logo" loading="lazy" decoding="async"></span><div class="conf-body"><h3>OPPI Connective</h3><p>Ontario Professional Planners Institute. He went as a planning student and filmed it for his followers.</p>
-              <a class="link" href="https://www.instagram.com/reel/DI60sTmJK8T/" target="_blank" rel="noopener">Watch the reel</a></div>
-            <img class="conf-pic" src="/media/reels/DI60sTmJK8T.jpg" width="540" height="960" alt="Planners talking outside a stone building at OPPI Connective" loading="lazy" decoding="async">
-          </li>
-          <li class="conf-stop" data-reveal>
-            <p class="conf-when">July 2025, Toronto</p>
-            <span class="org-logo"><img src="/media/logos/cip.png" width="80" height="80" alt="Canadian Institute of Planners logo" loading="lazy" decoding="async"></span><div class="conf-body"><h3>ACTION 2025</h3><p>CIP and OPPI national conference, the largest in Canadian history. Student volunteer and live painter.</p>
-              <a class="link" href="#/art" data-ride="art">See the painting</a></div>
-            <img class="conf-pic" src="/media/art-action-live-painting.jpg" width="640" height="786" alt="Liam beside his live painting of the Toronto skyline" loading="lazy" decoding="async">
-          </li>
-          <li class="conf-stop" data-reveal>
-            <p class="conf-when">Fall 2025</p>
-            <span class="org-logo"><img src="/media/logos/oppi.png" width="80" height="80" alt="Ontario Professional Planners Institute logo" loading="lazy" decoding="async"></span><div class="conf-body"><h3>OPPI Symposium</h3><p>The subject of his first YouTube video: a vlog with tips for aspiring planners.</p>
-              <a class="link" href="https://www.youtube.com/watch?v=0MCG_PvzqTc" target="_blank" rel="noopener">Watch the vlog</a></div>
-            <img class="conf-pic" src="/media/yt-0MCG_PvzqTc.jpg" width="1280" height="720" alt="Liam in a still from his OPPI Symposium vlog" loading="lazy" decoding="async">
-          </li>
-          <li class="conf-stop" data-reveal>
-            <p class="conf-when">July 7 to 9, 2026</p>
-            <span class="org-logo org-logo--drawn"><svg viewBox="0 0 80 80" role="img" aria-label="Hand-drawn mark for Fusion 2026"><g filter="url(#pencil-ink)"><circle cx="40" cy="40" r="31" fill="#0f6b5c"/><circle cx="40" cy="40" r="31" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><path d="M20 58c12 6 28 6 40 0" fill="none" stroke="#ffc72c" stroke-width="3.2" stroke-linecap="round"/></g><text x="40" y="46" text-anchor="middle" font-family="Jost Variable, Jost, sans-serif" font-weight="700" font-size="22" fill="#fff">F26</text></svg></span><div class="conf-body"><h3>Fusion 2026</h3><p>Shared his conference secrets before it began, then filmed why it is every planner’s dream.</p>
-              <a class="link" href="https://www.instagram.com/reel/DauwlDFx-px/" target="_blank" rel="noopener">Watch the reel</a></div>
-            <img class="conf-pic" src="/media/reels/DauwlDFx-px.jpg" width="540" height="960" alt="Liam smiling outside at the Fusion 2026 conference" loading="lazy" decoding="async">
-          </li>
-          <li class="conf-stop" data-reveal>
-            <p class="conf-when">2026</p>
-            <span class="org-logo"><img src="/media/logos/oppi.png" width="80" height="80" alt="Ontario Professional Planners Institute logo" loading="lazy" decoding="async"></span><div class="conf-body"><h3>OPPI 2026</h3><p>Called on Ontario planners to join the institute’s 2026 conference, as an OPPI Council Director.</p>
-              <a class="link" href="https://www.instagram.com/reel/Dcj205zyRjI/" target="_blank" rel="noopener">Watch the reel</a></div>
-            <img class="conf-pic" src="/media/reels/Dcj205zyRjI.jpg" width="540" height="960" alt="Liam smiling beside the Ontario Professional Planners Institute logo" loading="lazy" decoding="async">
-          </li>
-        </ol>
-      </section>
-
-      <section class="school" aria-labelledby="school-title">
-        <div class="school-col">
-          <h2 class="section-title" id="school-title" data-reveal>School</h2>
-          <p class="school-name school-name--logo" data-reveal><span class="org-logo org-logo--drawn"><svg viewBox="0 0 80 80" role="img" aria-label="Hand-drawn mark for Toronto Metropolitan University"><g filter="url(#pencil-ink)"><circle cx="40" cy="40" r="31" fill="#004c9b"/><circle cx="40" cy="40" r="31" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><path d="M20 58c12 6 28 6 40 0" fill="none" stroke="#ffdc00" stroke-width="3.2" stroke-linecap="round"/></g><text x="40" y="46" text-anchor="middle" font-family="Jost Variable, Jost, sans-serif" font-weight="700" font-size="22" fill="#fff">TMU</text></svg></span><span>Toronto Metropolitan University</span></p>
-          <p data-reveal>Bachelor of Urban and Regional Planning, with a minor in Innovation and Zone Learning. 2024 to 2028.</p>
-          <figure class="school-photo" data-paint><img src="/media/yt-0MCG_PvzqTc.jpg" width="1280" height="720" alt="Liam in a still from his urban planning student vlog" loading="lazy" decoding="async"><figcaption>From his planning school vlog on YouTube.</figcaption></figure>
-        </div>
-        <div class="school-col">
-          <h2 class="section-title" data-reveal>Awards</h2>
-          <dl class="awards lm lm--green">
-            <div data-reveal><dt>Noah D’Alleva Memorial Award in Urban Planning</dt><dd>TMU School of Urban and Regional Planning, 2025. For a top student in first year.</dd></div>
-            <div data-reveal><dt>Ted Rogers Future Leader Scholarship</dt><dd>Rogers, 2024. One of 100 recipients across Canada.</dd></div>
-            <div data-reveal><dt>Environmental Stewardship Award</dt><dd>Emery Village BIA, 2024.</dd></div>
+      <section class="sec sec--about" id="about-liam" aria-labelledby="about-h"><div class="wrap">
+        <figure class="about-face"><img src="/media/liam-headshot.jpg" width="780" height="880" alt="Liam Vu, smiling, in round glasses and a white shirt" loading="lazy" decoding="async"></figure>
+        <div class="about-text">
+          <h2 id="about-h">He helps people understand how their city gets built.</h2>
+          <p>Liam studies Urban and Regional Planning at Toronto Metropolitan University and sits on the council of the Ontario Professional Planners Institute. He explains redevelopment to neighbours in person, and planning to thousands of people on video.</p>
+          <p>It started in grade 12, when a developer came to his high school in Downsview to ask students what the old airport lands should become. He now works on that same site.</p>
+          <dl class="facts">
+            <div><dt>Looking for</dt><dd>Planning, engagement and communications roles</dd></div>
+            <div><dt>Based in</dt><dd>Toronto, Canada</dd></div>
+            <div><dt>Graduating</dt><dd>2028, TMU</dd></div>
           </dl>
         </div>
-      </section>
+      </div></section>
 
-      <figure class="band" data-paint>
-        <img src="/media/toronto-rocket-subway-train-at-college-station.jpg" width="1920" height="1280" alt="A Toronto Rocket subway train waiting at College station on Line 1" loading="lazy" decoding="async">
-        <figcaption>Line 1 at College station, one stop from campus.</figcaption>
-      </figure>
-
-      </div>
-
-      <nav class="next-stop" aria-label="Next station">
-        <p class="next-stop-led">Next station</p>
-        <a class="next-stop-link" href="#/social" data-ride="social"><span>Social</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">The numbers, the reels, the podcast</p>
-      </nav>
-    </section>
-
-    <section class="station station--social" id="social" data-mode="subway" data-title="Social">
-      <header class="hero hero--subway">
-        <div class="wall wall--social" data-glass="social">
-          <div class="wall-trim"></div>
-          <h1 class="wall-name station-name" tabindex="-1">Social<span class="vh"> media from Liam Vu, The Urban Planning Influencer</span></h1>
-          <p class="wall-sign" data-sign></p>
-        </div>
-        <div class="track"><span class="rail"></span><span class="rail"></span></div>
-        <div class="edge"><div class="tactile"></div><div class="floor">
-          <p class="hero-lead">Liam is The Urban Planning Influencer: short videos that make planning school, zoning and city-building easy to follow.</p>
-          <a class="next-sign" href="#/case-studies" data-ride="case-studies">Next: Case studies
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div></div>
-      </header>
-
-      <section class="figures" aria-labelledby="numbers-title">
-        <div class="figures-inner">
-          <h2 class="section-title" id="numbers-title" data-reveal>The numbers</h2>
-          <dl class="figure-list">
-            <div class="figure-row" data-reveal><dt><span data-count="50000" data-stat="monumentalViews.value">50,000</span>+</dt><dd>views on the best-performing reels Liam led for Monumental, a Toronto city-building firm.</dd></div>
-            <div class="figure-row" data-reveal><dt><span data-count="2392" data-stat="totals.followers">2,392</span></dt><dd>followers across his two Instagram accounts, LinkedIn and YouTube, and growing every week.</dd></div>
-            <div class="figure-row" data-reveal><dt><span data-count="3600" data-stat="reels.De97BNQyUl3.likes">3,600</span></dt><dd>likes on a single reel from October 2026, his most-liked so far.</dd></div>
-            <div class="figure-row" data-reveal><dt><span data-count="1250" data-stat="linkedin.followers">1,250</span></dt><dd>LinkedIn followers: planners, students and firms from across Canada.</dd></div>
-            <div class="figure-row" data-reveal><dt><span data-count="1871" data-stat="youtube.totalViews">1,871</span></dt><dd>views on his first two YouTube videos about studying planning.</dd></div>
-          </dl>
-          <p class="figures-note" data-reveal><span class="live-dot" aria-hidden="true"></span><span><span data-stats-updated>Counts as of October 2026.</span> LinkedIn is updated by hand.</span></p>
-        </div>
-        <figure class="figures-photo" data-paint>
-          <img src="/media/liam-podium.jpg" width="720" height="680" alt="Liam Vu smiling at a podium while speaking at a planning event" loading="lazy" decoding="async">
-        </figure>
-      </section>
-
-      <section class="platforms" aria-labelledby="platforms-title">
-        <h2 class="section-title" id="platforms-title" data-reveal>Follow the line</h2>
-        <ul class="platform-rows lm lm--yellow">
-          <li data-reveal><a href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">
-            <span class="pr-name">Instagram</span><span class="pr-handle">@liamvutoronto</span><span class="pr-count"><span data-stat="instagram.liamvutoronto.followers">631</span> followers</span></a></li>
-          <li data-reveal><a href="https://www.tiktok.com/@liamvutoronto" target="_blank" rel="noopener">
-            <span class="pr-name">TikTok</span><span class="pr-handle">@liamvutoronto</span><span class="pr-count">Short videos</span></a></li>
-          <li data-reveal><a href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener">
-            <span class="pr-name">YouTube</span><span class="pr-handle">@liamvutoronto</span><span class="pr-count"><span data-stat="youtube.subscribers">54</span> subscribers</span></a></li>
-          <li data-reveal><a href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener">
-            <span class="pr-name">LinkedIn</span><span class="pr-handle">Liam Vũ</span><span class="pr-count"><span data-stat="linkedin.followers">1,250</span> followers</span></a></li>
-          <li data-reveal><a href="https://www.instagram.com/liamvuart/" target="_blank" rel="noopener">
-            <span class="pr-name">Art</span><span class="pr-handle">@liamvuart</span><span class="pr-count"><span data-stat="instagram.liamvuart.followers">457</span> followers</span></a></li>
+      <section class="sec sec--proof" id="proof" aria-labelledby="proof-h"><div class="wrap">
+        <h2 id="proof-h">What he brings to a team</h2>
+        <ul class="proof">
+          <li><p class="num">100</p><h3>Community engagement</h3><p>Questions a day from neighbours, answered face to face about the redevelopment of the Downsview airport lands.</p><a class="link" href="#/case-studies" data-ride="case-studies">YZD Downsview<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><p class="num"><span data-count="50000" data-stat="monumentalViews.value">50,000</span>+</p><h3>Video that travels</h3><p>Views on the best reels he led for Monumental, including work with Waterfront Toronto.</p><a class="link" href="#/social" data-ride="social">See the reels<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><p class="num">4 months</p><h3>Fieldwork</h3><p>Out with the ecologists of the Toronto and Region Conservation Authority, turning their science into stories.</p><a class="link" href="#/case-studies" data-ride="case-studies">Read the case study<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
         </ul>
-      </section>
+      </div></section>
 
-      <section class="reels" aria-labelledby="reels-title">
-        <div class="reels-head">
-          <h2 class="section-title" id="reels-title" data-reveal>Latest reels</h2>
-          <p class="reels-lead" data-reveal>Straight from Instagram: his own channel and the reels he made with Monumental, TRCA and The Laneway Project.</p>
+      <section class="sec sec--line" id="experience" aria-labelledby="experience-h"><div class="wrap">
+        <div class="sec-head"><h2 id="experience-h">Experience</h2><p><a class="btn btn--line" href="/resume.html">Résumé</a></p></div>
+        <div class="sec-body">
+          <ol class="line">
+            <li class="stop">
+              <p class="stop-when">April 2026 to now</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/monumental.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>Monumental</span></h3><p class="stop-role">Junior Fellow, Social Media</p><p>Leads short-form video for a social purpose city-building firm, including a series on Ookwemin Minising made with Waterfront Toronto.</p></div>
+            </li>
+            <li class="stop">
+              <p class="stop-when">2026 to 2027</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/oppi.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>Ontario Professional Planners Institute</span></h3><p class="stop-role">Council Director</p><p>The student and candidate director on the council of Ontario’s professional planning body.</p></div>
+            </li>
+            <li class="stop">
+              <p class="stop-when">Summer 2026</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/trca.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>Toronto and Region Conservation Authority</span></h3><p class="stop-role">Watershed Planning and Ecosystem Science student, media intern</p><p>Joined field crews for bird monitoring, water sampling and electrofishing, and told their work in photos and video.</p></div>
+            </li>
+            <li class="stop">
+              <p class="stop-when">February 2025 to now</p>
+              <div class="stop-body"><h3><span class="logo logo--text" aria-hidden="true">NC</span><span>Northcrest Developments</span></h3><p class="stop-role">Senior Engagement Ambassador, YZD</p><p>Explains the plan for the former Downsview airport to residents and visitors at the YZD Experience Centre.</p></div>
+            </li>
+            <li class="stop">
+              <p class="stop-when">2025 to now</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/plazapops.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>plazaPOPS</span></h3><p class="stop-role">Founding Chair, Youth Committee</p><p>Brings young people into the design of pop-up plazas on private land. Also sits on the research committee.</p></div>
+            </li>
+            <li class="stop">
+              <p class="stop-when">Summer 2025</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/halton.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>Halton Region</span></h3><p class="stop-role">Summer student</p><p>Environmental and Transportation Planning.</p></div>
+            </li>
+          </ol>
         </div>
-        <div class="reel-track" data-drag tabindex="0" role="region" aria-label="Instagram reels, scroll sideways">
+      </div></section>
+      <section class="sec sec--line" id="conferences" aria-labelledby="conferences-h"><div class="wrap">
+        <div class="sec-head"><h2 id="conferences-h">Conferences</h2><p>He goes to learn, to volunteer, and to film them for students who can’t.</p></div>
+        <div class="sec-body">
+          <ol class="line line--pics">
+            <li class="stop">
+              <p class="stop-when">2026</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/oppi.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>OPPI 2026</span></h3><p class="stop-role">Council Director</p><p>Called on Ontario planners to come to the institute’s conference.</p><a class="link" href="https://www.instagram.com/reel/Dcj205zyRjI/" target="_blank" rel="noopener">Watch the reel<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+              <figure class="stop-pic"><img src="/media/reels/Dcj205zyRjI.jpg" width="540" height="960" alt="Liam smiling beside the Ontario Professional Planners Institute logo" loading="lazy" decoding="async"></figure>
+            </li>
+            <li class="stop">
+              <p class="stop-when">July 2026</p>
+              <div class="stop-body"><h3><span class="logo logo--text" aria-hidden="true">F26</span><span>Fusion 2026</span></h3><p class="stop-role">Attendee</p><p>Shared his conference secrets before it began, then filmed why it is every planner’s dream.</p><a class="link" href="https://www.instagram.com/reel/DauwlDFx-px/" target="_blank" rel="noopener">Watch the reel<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+              <figure class="stop-pic"><img src="/media/reels/DauwlDFx-px.jpg" width="540" height="960" alt="Liam smiling outside at the Fusion 2026 conference" loading="lazy" decoding="async"></figure>
+            </li>
+            <li class="stop">
+              <p class="stop-when">Fall 2025</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/oppi.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>OPPI Symposium</span></h3><p class="stop-role">Attendee</p><p>The subject of his first YouTube video, with tips for aspiring planners.</p><a class="link" href="https://www.youtube.com/watch?v=0MCG_PvzqTc" target="_blank" rel="noopener">Watch the vlog<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+              <figure class="stop-pic"><img src="/media/yt-0MCG_PvzqTc.jpg" width="1280" height="720" alt="Liam in a still from his OPPI Symposium vlog" loading="lazy" decoding="async"></figure>
+            </li>
+            <li class="stop">
+              <p class="stop-when">July 2025</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/cip.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>ACTION 2025</span></h3><p class="stop-role">Student volunteer and live painter</p><p>The largest national planning conference in Canadian history. He painted the skyline live for more than 1,000 people.</p><a class="link" href="#/art" data-ride="art">See the painting<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+              <figure class="stop-pic"><img src="/media/art-action-live-painting.jpg" width="640" height="786" alt="Liam beside his live painting of the Toronto skyline" loading="lazy" decoding="async"></figure>
+            </li>
+            <li class="stop">
+              <p class="stop-when">April 2025</p>
+              <div class="stop-body"><h3><img class="logo" src="/media/logos/oppi.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span>OPPI Connective</span></h3><p class="stop-role">Attendee</p><p>He went as a planning student and filmed it for his followers.</p><a class="link" href="https://www.instagram.com/reel/DI60sTmJK8T/" target="_blank" rel="noopener">Watch the reel<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+              <figure class="stop-pic"><img src="/media/reels/DI60sTmJK8T.jpg" width="540" height="960" alt="Planners talking outside a stone building at OPPI Connective" loading="lazy" decoding="async"></figure>
+            </li>
+          </ol>
         </div>
-      </section>
-
-      <section class="feature" aria-labelledby="yt-title">
-        <div class="feature-text">
-          <h2 class="section-title" id="yt-title" data-reveal>On YouTube</h2>
-          <p data-reveal>Since September 2025 Liam has been filming what planning school is really like, on Instagram, TikTok and YouTube under @liamvutoronto. The gap he saw: lots of urbanism content, almost none about studying planning as a student.</p>
-          <a class="link" href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener" data-reveal>Watch on YouTube</a>
-        </div>
-        <div class="videos">
-          <div class="video" data-reveal>
-            <button class="video-poster" type="button" data-yt="OzqEFPckPuE" aria-label="Play: How to thrive in urban planning as a student">
-              <img src="/media/yt-OzqEFPckPuE.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async">
-              <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-            </button>
-            <p class="video-title">How to thrive in urban planning as a student</p>
-            <p class="video-meta">October 2025 · <span data-stat="youtube.videos.OzqEFPckPuE">1,065</span> views</p>
-          </div>
-          <div class="video" data-reveal>
-            <button class="video-poster" type="button" data-yt="0MCG_PvzqTc" aria-label="Play: Urban planning student vlog">
-              <img src="/media/yt-0MCG_PvzqTc.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async">
-              <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-            </button>
-            <p class="video-title">Urban planning student vlog: tips for aspiring planners</p>
-            <p class="video-meta">October 2025 · <span data-stat="youtube.videos.0MCG_PvzqTc">806</span> views</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="mic" aria-labelledby="mic-title">
-        <h2 class="section-title" id="mic-title" data-reveal>On the mic</h2>
-        <div class="mic-grid">
-          <article class="mic-item" data-reveal>
-            <figure class="mic-art mic-art--drawn">
-              <svg viewBox="0 0 200 200" role="img" aria-label="Hand-drawn mark for Urban Planning Tea: a teacup with a city skyline rising from it like steam">
-                <defs><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
-                <rect width="200" height="200" fill="#f6f3ec"/>
-                <g filter="url(#pencil)" fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="draw">
-                  <path d="M58 92v-26h10v-14h12v40M80 92V44h14v48M94 92V60h10v-8h8v40M112 92V70h18v22M130 92V56l8-8 8 8v36"/>
-                  <path d="M84 52h6M84 60h6M84 68h6M116 76h10M116 84h10M136 64h4M136 72h4"/>
-                  <path d="M40 98h120c0 34-22 56-60 56s-60-22-60-56z"/>
-                  <path d="M160 108c18-2 24 22 4 30"/>
-                  <path d="M52 166h96"/>
-                </g>
-                <path d="M46 104h108c-4 26-24 42-54 42s-48-16-54-42z" fill="#da251d" opacity=".18"/>
-                <text x="100" y="188" text-anchor="middle" font-family="Fraunces Variable, Georgia, serif" font-style="italic" font-size="17" fill="#2b2b2b">Urban Planning Tea</text>
-              </svg>
-            </figure>
-            <h3>Urban Planning Tea</h3>
-            <p class="mic-role">Host · since April 2026</p>
-            <p>Liam’s own podcast for planning students and new planners. Episode one: how to land a dream planning job, with Kristy Kilbourne, MCIP, RPP, AICP.</p>
-            <a class="link" href="https://www.listennotes.com/podcasts/plannerama/bonus-feature-introducing-tsKZqm7xFLP/" target="_blank" rel="noopener">Listen to episode one</a>
-          </article>
-          <article class="mic-item" data-reveal>
-            <figure class="mic-art" data-paint="podcast-plannerama"><img src="/media/podcast-plannerama.jpg" width="600" height="600" alt="Plannerama podcast cover: a Toronto street map with the name in a blue band" loading="lazy" decoding="async"></figure>
-            <h3>Plannerama, episode 18</h3>
-            <p class="mic-role">Guest · February 2026</p>
-            <p>With host Neil Loewen of TMU’s planning alumni association: how TikTok, Instagram and YouTube are changing the way the public learns about planning.</p>
-            <a class="link" href="https://podcasters.spotify.com/pod/show/plannerama/episodes/Episode-18---Liam-Vu-e3ev73q" target="_blank" rel="noopener">Listen to episode 18</a>
-          </article>
-        </div>
-      </section>
-
-      <nav class="next-stop" aria-label="Next station">
-        <p class="next-stop-led">Next station</p>
-        <a class="next-stop-link" href="#/case-studies" data-ride="case-studies"><span>Case studies</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">Change here for the bike lane</p>
-      </nav>
-    </section>
-
-    <section class="station station--case" id="case-studies" data-mode="bike" data-title="Case studies">
-      <header class="hero hero--bike">
-        <div class="lane">
-          <span class="lane-line lane-line--top"></span>
-          <span class="lane-line lane-line--bottom"></span>
-          <svg class="lane-stencil" viewBox="0 0 120 80" aria-hidden="true"><use href="#i-bike-stencil"/></svg>
-          <h1 class="road-name station-name" tabindex="-1">Case studies</h1>
-          <svg class="lane-arrow" viewBox="0 0 40 120" aria-hidden="true"><path d="M20 0 40 34H27v86H13V34H0z" fill="currentColor"/></svg>
-        </div>
-        <div class="lane-foot">
-          <p class="hero-lead">Three places in Toronto Liam has worked on, from the old Downsview airport to a new island on the waterfront.</p>
-          <a class="next-sign" href="#/projects" data-ride="projects">Next: Projects
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div>
-      </header>
-
-      <nav class="route-strip" aria-label="Case study route">
-        <p class="route-strip-title">Bike route</p>
-        <ol class="lmh lmh--green">
-          <li><a href="#case-yzd" data-jump><span>YZD Downsview</span><small>North York</small></a></li>
-          <li><a href="#case-om" data-jump><span>Ookwemin Minising</span><small>Port Lands</small></a></li>
-          <li><a href="#case-meadoway" data-jump><span>The Meadoway</span><small>Scarborough</small></a></li>
-        </ol>
-      </nav>
-
-      <article class="case" aria-labelledby="case-yzd">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/downsview-park-ttc-station-01.jpg" width="1920" height="1318" alt="Downsview Park subway station, beside the former Downsview airport lands" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Community engagement</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="case-yzd">YZD <br>Downsview</h3><p class="seam-half seam-half--r" aria-hidden="true">YZD <br>Downsview</p></div>
-          <p class="case-figure"><span>100</span> questions a day from neighbours</p>
-        </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>Northcrest Developments · YZD Senior Ambassador, Engagement · February 2025 to now</p>
-          <div class="case-cols">
-            <div data-reveal>
-              <h4>The place</h4>
-              <p>The former Downsview airport lands in north Toronto, where Northcrest is planning new neighbourhoods. It is also where Liam grew up: an essay on what the airport site should become, written for a scholarship in grade 12, is what led him to planning.</p>
-              <figure class="case-art">
-                <img src="/media/art-yzd-experience-centre.jpg" width="1080" height="771" alt="Liam’s painting of the YZD Experience Centre" loading="lazy" decoding="async">
-                <figcaption>He painted the Experience Centre too, in 2025.</figcaption>
-              </figure>
-            </div>
-            <div data-reveal>
-              <h4>The work</h4>
-              <ul class="ticks">
-                <li>Explains the YZD redevelopment to residents and visitors at the YZD Experience Centre, answering about 100 questions a day.</li>
-                <li>Organized a guided tour of the Northcrest office and the Experience Centre for TMU planning students.</li>
-                <li>Trained on the Downsview Secondary Plan and the Framework Plan for the Downsview lands.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="case" aria-labelledby="case-om">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/port-lands-2025.jpg" width="1920" height="1440" alt="The Port Lands on Toronto’s waterfront in 2025, where Ookwemin Minising is being built" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Short-form video</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="case-om">Ookwemin <br>Minising</h3><p class="seam-half seam-half--r" aria-hidden="true">Ookwemin <br>Minising</p></div>
-          <p class="case-figure"><span>50K+</span> views on his best posts</p>
-        </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>Monumental with Waterfront Toronto · Junior Fellow, Social Media · April 2026 to now</p>
-          <div class="case-cols">
-            <div data-reveal>
-              <h4>The place</h4>
-              <p>A 98-acre island community taking shape at the mouth of the Don River in Toronto’s Port Lands, with new homes, parks and a naturalized river valley.</p>
-            </div>
-            <div data-reveal>
-              <h4>The work</h4>
-              <ul class="ticks">
-                <li>Made educational and promotional short videos about Ookwemin Minising together with Waterfront Toronto.</li>
-                <li>Leads the creation and growth of Monumental’s short-form video on @monumentalprojects.</li>
-                <li>His best-performing posts passed 50,000 views.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <article class="case" aria-labelledby="case-meadoway">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/the-meadoway-in-scarborough-toronto-ontario.jpg" width="1920" height="1440" alt="Wildflowers under the hydro towers of the Meadoway in Scarborough" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Watershed planning</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="case-meadoway">The <br>Meadoway</h3><p class="seam-half seam-half--r" aria-hidden="true">The <br>Meadoway</p></div>
-          <p class="case-figure"><span>16&nbsp;km</span> of hydro corridor becoming meadow</p>
-        </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>Toronto and Region Conservation Authority · Watershed Planning and Ecosystem Science, summer student and media intern · Summer 2026</p>
-          <div class="case-cols">
-            <div data-reveal>
-              <h4>The place</h4>
-              <p>A 16-kilometre hydro corridor in Scarborough being turned into meadow, trail and habitat, linking downtown Toronto with Rouge National Urban Park.</p>
-            </div>
-            <div data-reveal>
-              <h4>The work</h4>
-              <ul class="ticks">
-                <li>Spent four months documenting TRCA’s field teams in photos and short videos for TRCA’s channels.</li>
-                <li>Joined bird monitoring in the Meadoway at 4:30 a.m., spring ephemeral surveys at Guild Park and the Spring Bird Festival at Tommy Thompson Park.</li>
-                <li>TRCA published his summer as the photo story <a class="link" href="https://trca.ca/news/through-the-lens-liam-vu/" target="_blank" rel="noopener">Through the Lens: Liam Vu</a>.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <nav class="next-stop" aria-label="Next station">
-        <p class="next-stop-led">Next stop</p>
-        <a class="next-stop-link" href="#/projects" data-ride="projects"><span>Projects</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">Lock up the bike. The streetcar is coming.</p>
-      </nav>
-    </section>
-
-    <section class="station station--projects" id="projects" data-mode="streetcar" data-title="Projects">
-      <header class="hero hero--street">
-        <h1 class="street-name station-name" tabindex="-1">Projects<span class="vh"> by Liam Vu</span></h1>
-        <div class="street">
-          <div class="street-skyline" data-skyline></div>
-          <a class="street-stop" data-stop-pole href="#/shrine" data-ride="shrine" aria-label="A strange stop sign"></a>
-          <div class="street-road"><span class="street-rail"></span><span class="street-rail"></span></div>
-        </div>
-        <div class="street-foot">
-          <p class="hero-lead">Videos, a podcast, a youth committee and a painting made live in front of a national conference.</p>
-          <a class="next-sign" href="#/art" data-ride="art">Next: Art
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div>
-      </header>
-
-      <section class="feature" aria-labelledby="omu-title">
-        <div class="feature-text">
-          <h2 class="section-title" id="omu-title" data-reveal>One Minute Urbanism</h2>
-          <p data-reveal>His newest series: one city-building idea, explained in sixty seconds. Zoning, transit and public space, without the jargon.</p>
-          <a class="link" href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener" data-reveal>Watch the series on Instagram</a>
-        </div>
-        <div class="feature-reels">
-          <div data-reel="DcOkmuiymGW" data-reveal></div>
-          <div data-reel="Db52C25Sbgu" data-reveal></div>
-        </div>
-      </section>
-
-      <section class="index" aria-labelledby="all-projects">
-        <h2 class="section-title" id="all-projects" data-reveal>All projects</h2>
-        <ol class="index-list lm lm--red">
-          <li class="index-row" data-reveal>
-            <h3>Urban Planning Tea</h3>
-            <p class="index-role">Podcast host · 2026</p>
-            <p class="index-text">A podcast that helps planning students and new planners find their way. First guest: Kristy Kilbourne on landing a planning job.</p>
-          </li>
-          <li class="index-row" data-reveal>
-            <h3>One Minute Urbanism</h3>
-            <p class="index-role">Video series · 2026</p>
-            <p class="index-text">A short video series on Instagram that explains one city-building idea in sixty seconds.</p>
-          </li>
-          <li class="index-row" data-reveal>
-            <h3>Live painting at ACTION 2025</h3>
-            <p class="index-role">CIP and OPPI national conference · 2025</p>
-            <p class="index-text">Painted the Toronto skyline live in front of over a thousand planners at the largest national planning conference in Canadian history.</p>
-          </li>
-          <li class="index-row" data-reveal>
-            <h3>plazaPOPS Youth Committee</h3>
-            <p class="index-role">Founding chair · 2025 to now</p>
-            <p class="index-text">Brings youth voices into the design of pop-up plazas in privately owned public spaces, after leading a plazaPOPS urban sketching workshop.</p>
-          </li>
-          <li class="index-row" data-reveal>
-            <h3>Oh Canada Art Show</h3>
-            <p class="index-role">Founder</p>
-            <p class="index-text">A community art show Liam started, including an exhibition on Indigenous allyship in 2025.</p>
-          </li>
-          <li class="index-row" data-reveal>
-            <h3>OPPI Council</h3>
-            <p class="index-role">Council Director · 2026 to 2027</p>
-            <p class="index-text">A seat on the council of the Ontario Professional Planners Institute, the body for planners in Ontario.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section class="city" aria-labelledby="city-title">
-        <h2 class="section-title" id="city-title" data-reveal>The city is the subject</h2>
-        <div class="city-band">
-          <figure class="city-panel" data-paint><img src="/media/laneways-in-roncesvalles-toronto-2026-09.jpg" width="1600" height="1065" alt="A laneway lined with garages in Roncesvalles, Toronto" loading="lazy" decoding="async"><figcaption>Laneways, filmed with The Laneway Project</figcaption></figure>
-          <figure class="city-panel" data-paint><img src="/media/streetcar-stop-on-spadina-avenue-at-sullivan.jpg" width="1600" height="1067" alt="A streetcar stop on Spadina Avenue" loading="lazy" decoding="async"></figure>
-          <figure class="city-panel" data-paint><img src="/media/bike-lane-on-bloor-street-toronto-11.jpg" width="1600" height="2133" alt="The protected bike lane on Bloor Street" loading="lazy" decoding="async"></figure>
-          <figure class="city-panel" data-paint><img src="/media/toronto-rocket-subway-train-on-line-1.jpg" width="1600" height="1067" alt="A Toronto Rocket train on Line 1" loading="lazy" decoding="async"></figure>
-        </div>
-        <p class="city-caption">Laneways, streetcar stops, bike lanes and Line 1: the places his videos explain.</p>
-      </section>
-
-      <figure class="band">
-        <video muted loop playsinline preload="none" poster="/media/ttc-509-harbourfront-streetcar-on-queen-s-poster.jpg" width="1280" height="720" aria-hidden="true" data-autoplay>
-          <source src="/media/ttc-509-harbourfront-streetcar-on-queen-s.webm" type="video/webm">
-        </video>
-        <figcaption>The 509 Harbourfront streetcar on Queens Quay, a short ride from the Port Lands.</figcaption>
-      </figure>
-
-      <nav class="next-stop" aria-label="Next stop">
-        <p class="next-stop-led">Next stop</p>
-        <a class="next-stop-link" href="#/art" data-ride="art"><span>Art</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">Change here for the subway</p>
-      </nav>
-    </section>
-
-    <section class="station station--art" id="art" data-mode="subway" data-title="Art">
-      <header class="hero hero--subway">
-        <div class="wall wall--art" data-glass="art">
-          <div class="wall-trim"></div>
-          <h1 class="wall-name station-name" tabindex="-1">Art<span class="vh"> by Liam Vu</span></h1>
-          <p class="wall-sign" data-sign></p>
-        </div>
-        <div class="track"><span class="rail"></span><span class="rail"></span></div>
-        <div class="edge"><div class="tactile"></div><div class="floor">
-          <p class="hero-lead">Liam paints outdoors, sketches Toronto’s third spaces and teaches urban sketching. He founded the Oh Canada Art Show.</p>
-          <a class="next-sign" href="#/contact" data-ride="contact">Next: Contact
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div></div>
-      </header>
-
-      <section class="live" aria-labelledby="live-title">
-        <div class="live-text">
-          <h2 class="section-title" id="live-title" data-reveal>Painted live at ACTION 2025</h2>
-          <p data-reveal>At Canada’s national planning conference in Toronto, Liam pitched himself to the organizers and painted the skyline live in front of over 1,000 planners. It was his first live painting. That evening at Roy Thomson Hall, guests wrote messages on the finished canvas.</p>
-          <blockquote class="quote" data-reveal>
-            <p>“With my paints, brushes, and a huge wooden French easel, I completed a painting of the Toronto skyline.”</p>
-            <footer>Liam, to the Canadian Institute of Planners</footer>
-          </blockquote>
-        </div>
-        <figure class="live-photo" data-reveal>
-          <img src="/media/art-action-live-painting.jpg" width="640" height="786" alt="Liam beside his finished painting of the Toronto skyline at ACTION 2025" loading="lazy" decoding="async">
-          <figcaption><a class="link" href="https://www.instagram.com/reel/DL-R89ssSiy/" target="_blank" rel="noopener">Watch the live painting reel</a></figcaption>
-        </figure>
-      </section>
-
-
-      <section class="gallery" aria-labelledby="gallery-title">
-        <h2 class="section-title" id="gallery-title" data-reveal>On the wall</h2>
-        <div class="hang">
-          <figure class="work work--a" data-reveal>
-            <div class="work-frame"><img src="/media/art-yzd-experience-centre.jpg" width="1080" height="771" alt="Liam’s painting of the YZD Experience Centre in Downsview, a blue building beside a rainbow mural" loading="lazy" decoding="async"></div>
-            <figcaption class="label"><strong>YZD Experience Centre</strong><span>Downsview, Toronto. Painting, 2025.</span><span>The building where he works as an engagement ambassador.</span></figcaption>
-          </figure>
-          <figure class="work work--b" data-reveal>
-            <div class="work-frame"><img src="/media/art-duncan-portrait.jpg" width="545" height="840" alt="A painted portrait of a baby in a white frame" loading="lazy" decoding="async"></div>
-            <figcaption class="label"><strong>My new muse</strong><span>Portrait of his brother Duncan. Painting, 2023.</span></figcaption>
-          </figure>
-          <figure class="work work--c" data-reveal>
-            <div class="work-frame"><img src="/media/art-reference-library.jpg" width="770" height="930" alt="An ink and watercolour sketch of the reading room at the Toronto Reference Library" loading="lazy" decoding="async"></div>
-            <figcaption class="label"><strong>Toronto Reference Library</strong><span>From the series Sketching Toronto’s Third Spaces. Sketch, 2026.</span></figcaption>
-          </figure>
-          <figure class="work work--d" data-reveal>
-            <div class="work-frame"><img src="/media/art-sneaky-dees.jpg" width="879" height="1078" alt="A coloured pencil sketch of the inside of Sneaky Dee’s restaurant" loading="lazy" decoding="async"></div>
-            <figcaption class="label"><strong>Sneaky Dee’s</strong><span>From the series Sketching Toronto’s Third Spaces. Sketch, 2026.</span></figcaption>
-          </figure>
-        </div>
-        <a class="link gallery-more" href="https://www.instagram.com/liamvuart/" target="_blank" rel="noopener" data-reveal>More of his work on @liamvuart</a>
-      </section>
-
-      <section class="process" aria-labelledby="process-title">
-        <figure class="process-a" data-reveal><img src="/media/art-sketching-greenhouse.jpg" width="720" height="820" alt="Liam sketching in a sketchbook inside a greenhouse" loading="lazy" decoding="async"></figure>
-        <div class="process-text">
-          <h2 class="section-title" id="process-title" data-reveal>Sketchbook first</h2>
-          <p data-reveal>He sketches the places planners talk about: libraries, diners, plazas and greenhouses where people spend time outside home and work. The sketches become reels, and the reels start conversations about third spaces.</p>
-        </div>
-        <figure class="process-b" data-reveal><img src="/media/art-yonge-dundas-workshop.jpg" width="900" height="1126" alt="Poster for Sketching Street Life at Yonge-Dundas, a free workshop at Sankofa Square on May 1, 2026" loading="lazy" decoding="async"></figure>
-      </section>
-
-      <section class="practice" aria-labelledby="practice-title">
-        <h2 class="section-title" id="practice-title" data-reveal>How he works</h2>
-        <dl class="practice-list">
-          <div data-reveal><dt>Plein air</dt><dd>Painting outside, on location, with a French easel, from parks to the skyline.</dd></div>
-          <div data-reveal><dt>Urban sketching</dt><dd>Drawing Toronto’s third spaces, from the Reference Library to Sneaky Dee’s, and teaching it: he led an urban sketching workshop for plazaPOPS.</dd></div>
-          <div data-reveal><dt>Workshops</dt><dd>Free sketching workshops in public space, like Sketching Street Life at Yonge-Dundas in Sankofa Square, May 2026.</dd></div>
-          <div data-reveal><dt>Shows</dt><dd>Founder of the Oh Canada Art Show. Its free 2025 showcase, Allyship Through Music and Dance, was hosted with the Toronto Catholic District School Board.</dd></div>
-        </dl>
-      </section>
-
-      <section class="live live--dance" aria-labelledby="dance-title">
-        <div class="live-text">
-          <h2 class="section-title" id="dance-title" data-reveal>Off the clock, in dance class</h2>
-          <p data-reveal>When he isn’t planning or painting, Liam is in a studio learning choreography. He saves the clips to a dance highlight on his Instagram stories.</p>
-          <a class="button button--ink" href="https://www.instagram.com/stories/highlights/18219173275346826/" target="_blank" rel="noopener" data-reveal>Watch the dance highlight</a>
-        </div>
-        <figure class="work work--story" data-reveal>
-          <a class="work-frame" href="https://www.instagram.com/stories/highlights/18219173275346826/" target="_blank" rel="noopener" aria-label="Watch the dance highlight on Instagram"><img src="/media/dance-story.jpg" width="640" height="1136" alt="Liam crouched close to the camera in a dance studio, with dancers waiting behind him under pink light" loading="lazy" decoding="async"></a>
-          <figcaption class="label"><strong>Room full of Nicoles</strong><span>Choreography by @jake.ventura. From his Instagram stories.</span></figcaption>
-        </figure>
-      </section>
-
-      <nav class="next-stop" aria-label="Next station">
-        <p class="next-stop-led">Next station</p>
-        <a class="next-stop-link" href="#/contact" data-ride="contact"><span>Contact</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">Change here for Line 1</p>
-      </nav>
-    </section>
-
-
-    <section class="station station--contact" id="contact" data-mode="subway" data-title="Contact">
-      <header class="hero hero--subway">
-        <div class="wall wall--contact" data-glass="contact">
-          <div class="wall-trim"></div>
-          <h1 class="wall-name station-name" tabindex="-1">Contact<span class="vh"> Liam Vu</span></h1>
-          <p class="wall-sign" data-sign></p>
-        </div>
-        <div class="track"><span class="rail"></span><span class="rail"></span></div>
-        <div class="edge"><div class="tactile"></div><div class="floor">
-          <p class="hero-lead">Hiring, collaborating or booking a talk? Liam answers his email.</p>
-          <a class="next-sign" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Email Liam
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
-        </div></div>
-      </header>
-
-      <section class="open" aria-labelledby="open-title">
-        <div class="open-text">
-          <h2 class="section-title" id="open-title" data-reveal>The doors are open</h2>
-          <p data-reveal>For planning internships and jobs, social media and engagement work, collaborations with firms and agencies, talks for students, and art commissions.</p>
-        </div>
-        <figure class="open-photo" data-paint><img src="/media/ttc-subway-train-doors-01.jpg" width="1600" height="2400" alt="The doors of a TTC subway train" loading="lazy" decoding="async"></figure>
-        <figure class="open-photo-2" data-paint><img src="/media/toronto-rocket-subway-train-on-line-1.jpg" width="1600" height="1067" alt="A Toronto Rocket train at a Line 1 platform" loading="lazy" decoding="async"></figure>
-      </section>
-
-      <section class="rows" aria-labelledby="reach-title">
-        <h2 class="vh" id="reach-title">Ways to reach Liam</h2>
-        <ul class="rows-list">
-          <li class="rows-first" data-reveal><a href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">liamvuplanning<wbr>@gmail.com</a><img class="rows-face" src="/media/liam-portrait.jpg" width="480" height="480" alt="Liam Vu" loading="lazy" decoding="async"></li>
-          <li data-reveal><a href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener">LinkedIn: Liam Vũ</a></li>
-          <li data-reveal><a href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">Instagram: @liamvutoronto</a></li>
-          <li data-reveal><a href="https://www.tiktok.com/@liamvutoronto" target="_blank" rel="noopener">TikTok: @liamvutoronto</a></li>
-          <li data-reveal><a href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener">YouTube: @liamvutoronto</a></li>
-          <li class="rows-hi" data-reveal><span>Say hi</span><a class="round" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam" aria-label="Email Liam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a></li>
-        </ul>
-      </section>
-
-      <figure class="band band--flush" data-paint>
-        <img src="/media/sunset-toronto-skyline-panorama-crop-from-snake.jpg" width="1600" height="710" alt="The Toronto skyline at sunset from the Toronto Islands" loading="lazy" decoding="async">
-      </figure>
-
-      <footer class="close">
-        <div class="close-top">
-          <div class="close-invite">
-            <h2 class="close-title">Let’s plan together.</h2>
-            <a class="button button--paper" href="mailto:liamvuplanning@gmail.com?subject=Let%27s%20work%20together">Email Liam</a>
-          </div>
-          <ul class="close-links">
-            <li><a class="link" href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener">LinkedIn</a></li>
-            <li><a class="link" href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">Instagram</a></li>
-            <li><a class="link" href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener">YouTube</a></li>
-            <li><a class="link" href="#/" data-ride="home">Back to Liam Vu station</a></li>
+      </div></section>
+      <section class="sec " id="education" aria-labelledby="education-h"><div class="wrap">
+        <div class="sec-head"><h2 id="education-h">Education and awards</h2></div>
+        <div class="sec-body">
+          <ul class="rows">
+            <li><p class="rows-when">2024 to 2028</p><div><h3>Toronto Metropolitan University</h3><p>Bachelor of Urban and Regional Planning, minor in Innovation and Zone Learning.</p></div></li>
+            <li><p class="rows-when">2024 to 2026</p><div><h3>Dean’s List, four terms in a row</h3><p>Fall 2024, Winter 2025, Fall 2025 and Winter 2026.</p></div></li>
+            <li><p class="rows-when">2025</p><div><h3>Noah D’Alleva Memorial Award in Urban Planning</h3><p>TMU School of Urban and Regional Planning, for a top student in first year.</p></div></li>
+            <li><p class="rows-when">2024</p><div><h3>Ted Rogers Future Leader Scholarship</h3><p>One of 100 recipients across Canada.</p></div></li>
+            <li><p class="rows-when">2024</p><div><h3>Environmental Stewardship Award</h3><p>Emery Village BIA.</p></div></li>
           </ul>
         </div>
-        <details class="credits" id="credits">
-          <summary>Photo and video credits</summary>
-          <ul class="credits-list" data-credits></ul>
-        </details>
-        <div class="close-legal"><span>© 2026 Liam Vu · <a class="secret-link" href="#/shrine" data-ride="shrine">Do not press</a></span><span>Toronto, on the traditional territory of many nations</span></div>
-        <p class="close-name" aria-hidden="true">Liam Vu</p>
-      </footer>
+      </div></section>
+      <nav class="next-stop" aria-label="Next station"><div class="wrap">
+        <a class="next-stop-link" href="#/social" data-ride="social"><small>Next station</small><span>Social</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></nav>
     </section>
 
-    <section class="station station--shrine" id="shrine" data-mode="subway" data-title="Olivia Chow Shrine">
-      <header class="hero hero--shrine">
-        <div class="shrine-sky" aria-hidden="true"><span class="shrine-star"></span><span class="shrine-star"></span><span class="shrine-star"></span><span class="shrine-star"></span><span class="shrine-star"></span></div>
-        <div class="shrine-hall" data-city-hall></div>
-        <div class="shrine-beam" aria-hidden="true"></div>
-        <div class="shrine-glow" aria-hidden="true"></div>
-        <div class="shrine-motes" aria-hidden="true"></div>
-        <div class="monument">
-          <img class="monument-bust" src="/media/shrine-medallion.webp" width="640" height="640" alt="Mayor Olivia Chow, cast as a bronze medallion">
-          <div class="monument-plinth">
-            <p class="monument-name">Olivia Chow</p>
-            <p class="monument-role">Mayor of Toronto · elected 2023 · re-elected 2026</p>
-          </div>
-        </div>
-        <div class="shrine-copy">
-          <h1 class="shrine-title station-name" tabindex="-1">The Olivia Chow Shrine</h1>
-          <p class="hero-lead shrine-lead">Nathan Phillips Square, after hours. A tribute to Toronto’s mayor, re-elected on October 26, 2026 with 54 per cent of the vote, from a planning student who told everyone to vote.</p>
-        </div>
+    <section class="station" id="social">
+      <header class="hero" id="hero-social">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/social-tall.webp"><img src="/world/stills/social-wide.webp" width="1920" height="1080" alt="" loading="lazy"></picture>
+        <h1 class="hero-name" tabindex="-1">Social<span class="vh"> media by Liam Vu</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">Short videos that make zoning, transit and planning school easy to follow.</p>
+          <div class="hero-go"><a class="btn" href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">Instagram<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a><a class="btn btn--line" href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener">LinkedIn<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+        </div></div>
       </header>
+      <section class="sec" id="numbers" aria-labelledby="numbers-h"><div class="wrap">
+        <h2 id="numbers-h">The numbers</h2>
+        <dl class="nums">
+          <div><dd class="num"><span data-count="50000" data-stat="monumentalViews.value">50,000</span>+</dd><dt>views on his best reels for Monumental</dt></div>
+          <div><dd class="num"><span data-count="3600" data-stat="reels.De97BNQyUl3.likes">3,600</span></dd><dt>likes on one reel, October 2026</dt></div>
+          <div><dd class="num"><span data-count="2392" data-stat="totals.followers">2,392</span></dd><dt>followers across four accounts</dt></div>
+          <div><dd class="num"><span data-count="1871" data-stat="youtube.totalViews">1,871</span></dd><dt>views on his first two YouTube videos</dt></div>
+        </dl>
+        <p class="note"><span data-stats-updated>Counts as of October 2026.</span> LinkedIn and Monumental are updated by hand.</p>
+      </div></section>
 
-      <section class="shrine-intro" aria-labelledby="shrine-intro-title">
-        <h2 class="section-title" id="shrine-intro-title" data-reveal>What she has done for the city</h2>
-        <p data-reveal>Olivia Chow was first elected in 1985, as a school trustee. She spent 12 years on city council and represented Trinity–Spadina in Parliament, became mayor in 2023, and won a second term in October 2026 with 532,201 votes. Here is the planning case for her, the way Liam would make it.</p>
+      <section class="sec sec--reels" id="reels" aria-labelledby="reels-h">
+        <div class="wrap sec-head"><h2 id="reels-h">Reels</h2><p>From his own channel, and made with Monumental, TRCA and The Laneway Project.</p></div>
+        <div class="reel-track" data-drag tabindex="0" role="region" aria-label="Instagram reels, scroll sideways"></div>
       </section>
 
-      <article class="case case--shrine" aria-labelledby="shrine-homes">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/olivia-chow-2024.jpg" width="1000" height="1333" alt="Mayor Olivia Chow in 2024" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Housing</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="shrine-homes">Homes <br>for people</h3><p class="seam-half seam-half--r" aria-hidden="true">Homes <br>for people</p></div>
-          <p class="case-figure"><span>65,000</span> rent-controlled homes in the plan</p>
-        </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>HousingTO plan, raised September 2023</p>
-          <div class="case-cols">
-            <div data-reveal><h4>The plan</h4><p>Two months into her term, council raised the city’s target from 40,000 affordable homes to 65,000 rent-controlled homes: 6,500 rent-geared-to-income, 41,000 affordable and 17,500 rent-controlled market homes, within the 285,000 new homes Toronto pledged by 2031. Staff named 51 city-owned sites to deliver 16,000 to 17,500 of them.</p></div>
-            <div data-reveal><h4>Why planners care</h4><ul class="ticks"><li>Puts rent-controlled and affordable homes in the city’s own plan, not left to the market.</li><li>Uses public land for housing near transit.</li></ul></div>
+      <section class="sec " id="youtube" aria-labelledby="youtube-h"><div class="wrap">
+        <div class="sec-head"><h2 id="youtube-h">YouTube</h2><p>Lots of people talk about cities online. Almost nobody talked about studying them, so he started.</p></div>
+        <div class="sec-body">
+          <div class="duo">
+            <div class="video">
+              <button class="video-poster" type="button" data-yt="OzqEFPckPuE" aria-label="Play: How to thrive in urban planning as a student"><img src="/media/yt-OzqEFPckPuE.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></button>
+              <h3>How to thrive in urban planning as a student</h3><p>October 2025 · <span data-stat="youtube.videos.OzqEFPckPuE">1,065</span> views</p>
+            </div>
+            <div class="video">
+              <button class="video-poster" type="button" data-yt="0MCG_PvzqTc" aria-label="Play: Urban planning student vlog"><img src="/media/yt-0MCG_PvzqTc.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="play" aria-hidden="true"><svg class="i"><use href="#i-play"/></svg></span></button>
+              <h3>A planning student’s vlog, with tips</h3><p>October 2025 · <span data-stat="youtube.videos.0MCG_PvzqTc">806</span> views</p>
+            </div>
           </div>
         </div>
-      </article>
-
-      <article class="case case--shrine" aria-labelledby="shrine-bikes">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/bike-lane-on-bloor-street-toronto-11.jpg" width="1600" height="2133" alt="The protected bike lane on Bloor Street" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Streets</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="shrine-bikes">Local <br>streets</h3><p class="seam-half seam-half--r" aria-hidden="true">Local <br>streets</p></div>
-          <p class="case-figure"><span>19 km</span> of protected bike lanes she fought for</p>
+      </div></section>
+      <section class="sec " id="podcasts" aria-labelledby="podcasts-h"><div class="wrap">
+        <div class="sec-head"><h2 id="podcasts-h">Podcasts</h2></div>
+        <div class="sec-body">
+          <ul class="rows">
+            <li><p class="rows-when">Host, 2026</p><div><h3>Urban Planning Tea</h3><p>His own podcast for planning students and new planners. Episode one: how to land a planning job, with Kristy Kilbourne, MCIP, RPP, AICP.</p><a class="link" href="https://www.listennotes.com/podcasts/plannerama/bonus-feature-introducing-tsKZqm7xFLP/" target="_blank" rel="noopener">Listen to episode one<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div></li>
+            <li><p class="rows-when">Guest, 2026</p><div><h3>Plannerama, episode 18</h3><p>With Neil Loewen of TMU’s planning alumni association, on how social media is changing the way people learn about planning.</p><a class="link" href="https://podcasters.spotify.com/pod/show/plannerama/episodes/Episode-18---Liam-Vu-e3ev73q" target="_blank" rel="noopener">Listen to episode 18<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div></li>
+          </ul>
         </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>Bloor, Yonge and University, 2024 to 2026</p>
-          <div class="case-cols">
-            <div data-reveal><h4>The fight</h4><p>When a 2024 provincial law ordered the lanes on Bloor Street, Yonge Street and University Avenue removed, she argued that local streets should be decided locally, and negotiated for fixes that bring back a car lane without taking away safe cycling, as on Bloor West in Etobicoke. A court blocked the removal in July 2025; the Court of Appeal reversed that in August 2026, and cyclists have asked the Supreme Court of Canada to hear the case.</p></div>
-            <div data-reveal><h4>Why planners care</h4><ul class="ticks"><li>Safe streets for people on bikes, on the city’s busiest corridors.</li><li>Local streets decided locally.</li></ul></div>
-          </div>
+      </div></section>
+      <section class="sec " id="accounts" aria-labelledby="accounts-h"><div class="wrap">
+        <div class="sec-head"><h2 id="accounts-h">Follow along</h2></div>
+        <div class="sec-body">
+          <ul class="accts">
+            <li><a href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener"><strong>LinkedIn</strong><span>Liam Vũ</span><span class="acct-n"><span data-stat="linkedin.followers">1,250</span> followers</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener"><strong>Instagram</strong><span>@liamvutoronto</span><span class="acct-n"><span data-stat="instagram.liamvutoronto.followers">631</span> followers</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a href="https://www.instagram.com/liamvuart/" target="_blank" rel="noopener"><strong>Instagram, art</strong><span>@liamvuart</span><span class="acct-n"><span data-stat="instagram.liamvuart.followers">457</span> followers</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener"><strong>YouTube</strong><span>@liamvutoronto</span><span class="acct-n"><span data-stat="youtube.subscribers">54</span> subscribers</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a href="https://www.tiktok.com/@liamvutoronto" target="_blank" rel="noopener"><strong>TikTok</strong><span>@liamvutoronto</span><span class="acct-n">Short videos</span><svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          </ul>
         </div>
-      </article>
-
-      <article class="case case--shrine" aria-labelledby="shrine-ttc">
-        <div class="seam" data-seam>
-          <figure class="seam-pane seam-pane--left"><img src="/media/toronto-rocket-subway-train-at-college-station.jpg" width="1600" height="1067" alt="A Toronto Rocket subway train at College station" loading="lazy" decoding="async"></figure>
-          <h2 class="seam-label">Transit</h2>
-          <div class="seam-title"><h3 class="seam-half seam-half--l" id="shrine-ttc">Riding <br>the TTC</h3><p class="seam-half seam-half--r" aria-hidden="true">Riding <br>the TTC</p></div>
-          <p class="case-figure"><span>3</span> years of frozen TTC fares</p>
-        </div>
-        <div class="case-body">
-          <p class="case-meta" data-reveal>City and TTC budgets, 2024 to 2026</p>
-          <div class="case-cols">
-            <div data-reveal><h4>The budget</h4><p>All three of her budgets held fares at 2023 prices while adding service; the 2025 budget added the most service in a decade. From September 2026, fare capping makes every ride after the 47th in a month free, dropping to 40 rides in 2027.</p></div>
-            <div data-reveal><h4>Why planners care</h4><ul class="ticks"><li>Transit people can afford is how a city grows without more traffic.</li></ul></div>
-          </div>
-        </div>
-      </article>
-
-      <section class="record" aria-labelledby="record-title">
-        <h2 class="section-title" id="record-title" data-reveal>Her record, for planners</h2>
-        <p class="record-lead" data-reveal>What changed for housing, transit, streets and the city’s ability to pay for them in her first term, checked against the city’s, the province’s and the TTC’s own records.</p>
-        <div class="record-grid">
-          <article class="record-item" data-reveal>
-            <h3>65,000 rent-controlled homes</h3>
-            <p>In September 2023 council raised the HousingTO target from 40,000 affordable homes to 65,000 rent-controlled ones, including 6,500 rent-geared-to-income homes, as part of the 285,000 new homes the city pledged by 2031.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>Federal housing money</h3>
-            <p>On December 21, 2023, she and the prime minister announced $471 million from the Housing Accelerator Fund, for about 11,780 more homes over three years than were already expected.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>A public builder</h3>
-            <p>Toronto Builds, adopted in May 2025, keeps city land in public hands on long leases, makes at least 30 per cent of the homes affordable for at least 40 years, and puts one Housing Development Office in charge. City-led projects started 3,606 homes in 2025.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>The New Deal with Ontario</h3>
-            <p>Her November 2023 deal with the province brought up to $1.2 billion in operating support over three years, including $330 million to run the Eglinton and Finch West lines, and set the Gardiner Expressway and the Don Valley Parkway to become provincial highways in fall 2027, freeing about $1.9 billion for transit, housing and city facilities over the next decade.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>A budget that pays its way</h3>
-            <p>She inherited a $1.8 billion gap. Her 2024 budget found $620 million in savings and raised the residential property tax by 9.5 per cent, including 1.5 per cent for the City Building Fund, rather than cut transit, shelters or programs. By 2026 the increase was down to 2.2 per cent.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>TTC fares held</h3>
-            <p>Fares have stayed at 2023 prices through the 2024, 2025 and 2026 budgets, while service went up each year. Monthly fare capping started in September 2026.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>Bike lanes defended</h3>
-            <p>She opposed the province’s 2024 law to remove the Bloor, Yonge and University lanes and kept negotiating for options that keep cyclists safe. The Court of Appeal sided with the province in August 2026; cyclists have asked the Supreme Court to hear the case.</p>
-          </article>
-          <article class="record-item" data-reveal>
-            <h3>Empty homes taxed</h3>
-            <p>With her backing, council voted 21 to 2 in 2023 to triple the Vacant Home Tax, from 1 to 3 per cent of a home’s assessed value from the 2024 tax year, with the money going to housing.</p>
-          </article>
-        </div>
-        <p class="record-sources" data-reveal>Sources: City of Toronto news releases on the HousingTO target (2023), the Housing Accelerator Fund (December 21, 2023), the 2024 and 2026 budgets and the Vacant Home Tax; Toronto Builds Policy Framework (Council item PH21.4, May 2025) and the 2026 Toronto Builds update; Ontario Newsroom, “Ontario and Toronto Reach a New Deal” (November 27, 2023) and the Gardiner and DVP transfer (June 4, 2026); TTC budget releases (2023 to 2026); Cycle Toronto v. Ontario, 2026 ONCA 582; CBC News, 2024 budget vote and 2026 election results. Figures as of October 27, 2026; election results are unofficial until the City Clerk certifies them.</p>
-      </section>
-
-      <section class="shrine-vote" aria-labelledby="shrine-vote-title">
-        <div class="shrine-vote-text">
-          <h2 class="section-title" id="shrine-vote-title" data-reveal>Liam’s endorsement</h2>
-          <p data-reveal>On election day, Liam activated the bob and told his followers to vote before 8 p.m. It is his most-liked reel.</p>
-        </div>
-        <div data-reel="De97BNQyUl3" data-reveal></div>
-      </section>
-
-      <figure class="shrine-photo" data-paint="olivia-chow-tiff-2024">
-        <img src="/media/olivia-chow-tiff-2024.jpg" width="1000" height="1341" alt="Mayor Olivia Chow at the 2024 Toronto International Film Festival" loading="lazy" decoding="async">
-        <figcaption>Mayor Olivia Chow at TIFF, 2024.</figcaption>
-      </figure>
-
-      <p class="shrine-note">A tribute from a fan of good city-building. Not affiliated with the City of Toronto or the Office of the Mayor.</p>
-
-      <nav class="next-stop" aria-label="Next station">
-        <p class="next-stop-led">Leaving the shrine</p>
-        <a class="next-stop-link" href="#/" data-ride="home"><span>Liam Vu</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-        <p class="next-stop-mode">Back to the line</p>
-      </nav>
+      </div></section>
+      <nav class="next-stop" aria-label="Next station"><div class="wrap">
+        <a class="next-stop-link" href="#/case-studies" data-ride="case-studies"><small>Next station</small><span>Case studies</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></nav>
     </section>
+
+    <section class="station" id="case-studies">
+      <header class="hero" id="hero-case-studies">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/case-studies-tall.webp"><img src="/world/stills/case-studies-wide.webp" width="1920" height="1080" alt="" loading="lazy"></picture>
+        <h1 class="hero-name" tabindex="-1">Case studies<span class="vh"> by Liam Vu</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">Three places he has worked on, from an old airport to a new island on the waterfront.</p>
+          <div class="hero-go"><a class="btn" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Email Liam</a><a class="btn btn--line" href="/resume.html">Résumé</a></div>
+        </div></div>
+      </header>
+      <article class="case" aria-labelledby="case-yzd"><div class="wrap">
+        <figure class="case-photo"><img src="/media/downsview-park-ttc-station-01.jpg" width="1920" height="1318" alt="Downsview Park subway station, beside the former Downsview airport lands" loading="lazy" decoding="async"></figure>
+        <div class="case-head"><h2 id="case-yzd">YZD Downsview</h2><dl class="facts"><div><dt>For</dt><dd>Northcrest Developments</dd></div><div><dt>Role</dt><dd>Senior Engagement Ambassador</dd></div><div><dt>When</dt><dd>February 2025 to now</dd></div></dl></div>
+        <div class="case-body">
+          <p class="case-big"><span class="num">100</span> questions a day, answered in person</p>
+          <h3>The place</h3><p>The former Downsview airport in north Toronto, where Northcrest is planning new neighbourhoods. Liam grew up nearby. A grade 12 scholarship essay on what the site should become is what led him to planning.</p>
+          <h3>The work</h3><ul class="ticks"><li>Explains the redevelopment to residents and visitors at the YZD Experience Centre.</li><li>Organized a tour of the Northcrest office and the Experience Centre for TMU planning students.</li><li>Trained on the Downsview Secondary Plan and the Framework Plan for the Downsview lands.</li></ul>
+          <figure class="case-more"><img src="/media/art-yzd-experience-centre.jpg" width="1080" height="771" alt="Liam’s painting of the YZD Experience Centre" loading="lazy" decoding="async"><figcaption>He painted the Experience Centre, too.</figcaption></figure>
+        </div>
+      </div></article>
+      <article class="case" aria-labelledby="case-om"><div class="wrap">
+        <figure class="case-photo"><img src="/media/port-lands-2025.jpg" width="1920" height="1440" alt="The Port Lands on Toronto’s waterfront in 2025, where Ookwemin Minising is being built" loading="lazy" decoding="async"></figure>
+        <div class="case-head"><h2 id="case-om">Ookwemin Minising</h2><dl class="facts"><div><dt>For</dt><dd>Monumental, with Waterfront Toronto</dd></div><div><dt>Role</dt><dd>Junior Fellow, Social Media</dd></div><div><dt>When</dt><dd>April 2026 to now</dd></div></dl></div>
+        <div class="case-body">
+          <p class="case-big"><span class="num">50,000+</span> views on his best posts</p>
+          <h3>The place</h3><p>A 98-acre island community taking shape at the mouth of the Don River, with new homes, parks and a naturalized river valley.</p>
+          <h3>The work</h3><ul class="ticks"><li>Makes short videos about the island together with Waterfront Toronto.</li><li>Leads and grows Monumental’s short-form video on @monumentalprojects.</li></ul>
+          <div class="case-reel" data-reel="DYXmxBVxKOs"></div>
+        </div>
+      </div></article>
+      <article class="case" aria-labelledby="case-meadoway"><div class="wrap">
+        <figure class="case-photo"><img src="/media/the-meadoway-in-scarborough-toronto-ontario.jpg" width="1920" height="1440" alt="Wildflowers under the hydro towers of the Meadoway in Scarborough" loading="lazy" decoding="async"></figure>
+        <div class="case-head"><h2 id="case-meadoway">The Meadoway</h2><dl class="facts"><div><dt>For</dt><dd>Toronto and Region Conservation Authority</dd></div><div><dt>Role</dt><dd>Watershed Planning and Ecosystem Science student, media intern</dd></div><div><dt>When</dt><dd>Summer 2026</dd></div></dl></div>
+        <div class="case-body">
+          <p class="case-big"><span class="num">4 months</span> of fieldwork, told in photos and video</p>
+          <h3>The place</h3><p>A 16-kilometre hydro corridor in Scarborough being turned into meadow, trail and habitat, linking downtown with Rouge National Urban Park. It was one stop in a summer across the region’s rivers, ravines and forests.</p>
+          <h3>The work</h3><ul class="ticks"><li>Counted birds in the Meadoway at 4:30 a.m.</li><li>Joined electrofishing in the Don River, water sampling by boat in Durham, and insect surveys in the Don and Rouge.</li><li>Covered the Spring Bird Festival and spring wildflower surveys at Guild Park.</li></ul>
+          <blockquote>“Every assignment has taught me something new, not just about photography, but about the people and projects that help protect and restore our local environment.”</blockquote>
+          <a class="link" href="https://trca.ca/news/through-the-lens-liam-vu/" target="_blank" rel="noopener">Read TRCA’s photo story about his summer<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a>
+          <figure class="case-more"><img src="/media/trca-wetland.jpg" width="1400" height="641" alt="A wetland full of standing dead trees and tall green grass" loading="lazy" decoding="async"><figcaption>Photo by Liam Vu for TRCA.</figcaption></figure>
+        </div>
+      </div></article>
+      <nav class="next-stop" aria-label="Next station"><div class="wrap">
+        <a class="next-stop-link" href="#/projects" data-ride="projects"><small>Next station</small><span>Projects</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></nav>
+    </section>
+
+    <section class="station" id="projects">
+      <header class="hero" id="hero-projects">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/projects-tall.webp"><img src="/world/stills/projects-wide.webp" width="1920" height="1080" alt="" loading="lazy"></picture>
+        <h1 class="hero-name" tabindex="-1">Projects<span class="vh"> by Liam Vu</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">A video series, a podcast, a youth committee and a painting made in front of a conference.</p>
+          <div class="hero-go"><a class="btn" href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">Watch the series<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+        </div></div>
+      </header>
+      <section class="sec " id="omu" aria-labelledby="omu-h"><div class="wrap">
+        <div class="sec-head"><h2 id="omu-h">One Minute Urbanism</h2><p>His newest series. One city-building idea at a time, in sixty seconds, without the jargon.</p></div>
+        <div class="sec-body">
+          <div class="duo duo--reels"><div data-reel="DcOkmuiymGW"></div><div data-reel="Db52C25Sbgu"></div></div>
+        </div>
+      </div></section>
+      <section class="sec " id="all" aria-labelledby="all-h"><div class="wrap">
+        <div class="sec-head"><h2 id="all-h">Everything else</h2></div>
+        <div class="sec-body">
+          <ul class="rows">
+            <li><p class="rows-when">2026</p><div><h3>Urban Planning Tea</h3><p>A podcast that helps planning students and new planners find their way.</p><a class="link" href="#/social" data-ride="social">Listen<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li>
+            <li><p class="rows-when">2025 to now</p><div><h3>plazaPOPS Youth Committee</h3><p>He founded it and chairs it. It brings young people into the design of pop-up plazas, and grew out of an urban sketching workshop he led.</p></div></li>
+            <li><p class="rows-when">2025</p><div><h3>Live painting at ACTION 2025</h3><p>The Toronto skyline, painted in front of more than 1,000 planners.</p><a class="link" href="#/art" data-ride="art">See the painting<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li>
+            <li><p class="rows-when">2025</p><div><h3>Oh Canada Art Show</h3><p>A free community art show he founded. The 2025 edition was about Indigenous allyship through music and dance.</p></div></li>
+          </ul>
+        </div>
+      </div></section>
+      <nav class="next-stop" aria-label="Next station"><div class="wrap">
+        <a class="next-stop-link" href="#/art" data-ride="art"><small>Next station</small><span>Art</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></nav>
+    </section>
+
+    <section class="station" id="art">
+      <header class="hero" id="hero-art">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/art-tall.webp"><img src="/world/stills/art-wide.webp" width="1920" height="1080" alt="" loading="lazy"></picture>
+        <h1 class="hero-name" tabindex="-1">Art<span class="vh"> by Liam Vu</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">He paints outdoors, sketches Toronto’s third spaces, and teaches both.</p>
+          <div class="hero-go"><a class="btn" href="https://www.instagram.com/liamvuart/" target="_blank" rel="noopener">@liamvuart<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+        </div></div>
+      </header>
+      <section class="sec" id="live" aria-labelledby="live-h"><div class="wrap split">
+        <figure><img src="/media/art-action-live-painting.jpg" width="640" height="786" alt="Liam beside his finished painting of the Toronto skyline at ACTION 2025" loading="lazy" decoding="async"></figure>
+        <div><h2 id="live-h">Painted live for 1,000 planners</h2>
+          <p>Liam pitched the idea to the organizers of ACTION 2025, Canada’s national planning conference, then painted the Toronto skyline while it happened around him. It was his first live painting. That evening at Roy Thomson Hall, guests wrote messages on the canvas.</p>
+          <blockquote>“With my paints, brushes, and a huge wooden French easel, I completed a painting of the Toronto skyline.”</blockquote>
+          <a class="link" href="https://www.instagram.com/reel/DL-R89ssSiy/" target="_blank" rel="noopener">Watch it happen<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+      </div></section>
+
+      <section class="sec" id="gallery" aria-labelledby="gallery-h"><div class="wrap">
+        <h2 id="gallery-h">Paintings and sketches</h2>
+        <div class="gallery">
+          <figure class="work work--wide"><img src="/media/art-yzd-experience-centre.jpg" width="1080" height="771" alt="Liam’s painting of the YZD Experience Centre in Downsview, a blue building beside a rainbow mural" loading="lazy" decoding="async"><figcaption><strong>YZD Experience Centre</strong> Painting, 2025</figcaption></figure>
+          <figure class="work "><img src="/media/art-duncan-portrait.jpg" width="545" height="840" alt="A painted portrait of a baby in a white frame" loading="lazy" decoding="async"><figcaption><strong>My new muse</strong> His brother Duncan. Painting, 2023</figcaption></figure>
+          <figure class="work "><img src="/media/art-sneaky-dees.jpg" width="879" height="1078" alt="A coloured pencil sketch of the inside of Sneaky Dee’s restaurant" loading="lazy" decoding="async"><figcaption><strong>Sneaky Dee’s</strong> Sketch, 2026</figcaption></figure>
+          <figure class="work "><img src="/media/art-reference-library.jpg" width="770" height="930" alt="An ink and watercolour sketch of the reading room at the Toronto Reference Library" loading="lazy" decoding="async"><figcaption><strong>Toronto Reference Library</strong> Sketch, 2026</figcaption></figure>
+          <figure class="work "><img src="/media/art-sketching-greenhouse.jpg" width="720" height="820" alt="Liam sketching in a sketchbook inside a greenhouse" loading="lazy" decoding="async"><figcaption><strong>On location</strong> Sketching in a greenhouse</figcaption></figure>
+        </div>
+      </div></section>
+
+      <section class="sec " id="practice" aria-labelledby="practice-h"><div class="wrap">
+        <div class="sec-head"><h2 id="practice-h">Out in public</h2></div>
+        <div class="sec-body">
+          <ul class="rows">
+            <li><p class="rows-when">May 2026</p><div><h3>Sketching Street Life at Yonge-Dundas</h3><p>A free drawing workshop in Sankofa Square.</p></div></li>
+            <li><p class="rows-when">2026</p><div><h3>Sketching Toronto’s Third Spaces</h3><p>Libraries, diners and plazas: the places people go that aren’t home or work.</p></div></li>
+            <li><p class="rows-when">With plazaPOPS</p><div><h3>Urban sketching workshop</h3><p>The class that led to the plazaPOPS Youth Committee.</p></div></li>
+            <li><p class="rows-when">Off the clock</p><div><h3>Dance</h3><p>In the studio learning choreography when he isn’t planning or painting.</p><a class="link" href="https://www.instagram.com/stories/highlights/18219173275346826/" target="_blank" rel="noopener">Watch the highlight<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></div></li>
+          </ul>
+        </div>
+      </div></section>
+      <nav class="next-stop" aria-label="Next station"><div class="wrap">
+        <a class="next-stop-link" href="#/contact" data-ride="contact"><small>Next station</small><span>Contact</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div></nav>
+    </section>
+
+    <section class="station" id="contact">
+      <header class="hero" id="hero-contact">
+        <picture class="hero-pic"><source media="(max-aspect-ratio: 1/1)" srcset="/world/stills/contact-tall.webp"><img src="/world/stills/contact-wide.webp" width="1920" height="1080" alt="" loading="lazy"></picture>
+        <h1 class="hero-name" tabindex="-1">Contact<span class="vh"> Liam Vu</span></h1>
+        <div class="hero-foot"><div class="wrap">
+          <p class="hero-lead">Hiring, collaborating or booking a talk? Liam answers his email.</p>
+          <div class="hero-go"><a class="btn" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">Email Liam</a><a class="btn btn--line" href="/resume.html">Résumé</a></div>
+        </div></div>
+      </header>
+      <section class="sec sec--contact" id="reach" aria-labelledby="reach-h"><div class="wrap">
+        <h2 id="reach-h">Let’s plan together.</h2>
+        <a class="mail" href="mailto:liamvuplanning@gmail.com?subject=Hi%20Liam">liamvuplanning<wbr>@gmail.com</a>
+        <p class="lead">For planning internships and jobs, engagement and social media work, talks for students, and art commissions.</p>
+        <ul class="reach">
+          <li><a class="link" href="https://www.linkedin.com/in/liamhoangvu" target="_blank" rel="noopener">LinkedIn<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="link" href="https://www.instagram.com/liamvutoronto/" target="_blank" rel="noopener">Instagram<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="link" href="https://www.youtube.com/@liamvutoronto" target="_blank" rel="noopener">YouTube<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="link" href="https://www.tiktok.com/@liamvutoronto" target="_blank" rel="noopener">TikTok<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="link" href="/resume.html">Résumé<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        </ul>
+        <details class="credits"><summary>Photo, sound and 3D credits</summary><ul data-credits></ul></details>
+      </div></section>
+    </section>
+
   </main>
 
   <dialog class="player" id="player" aria-label="Instagram reel" data-lenis-prevent>
-    <div class="player-inner">
-      <button class="player-close" type="button" data-close aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
-      </button>
-      <div class="player-slot" data-ui></div>
-      <p class="player-meta"></p>
-    </div>
+    <button class="player-close" type="button" data-close aria-label="Close player"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="player-slot"></div>
+    <p class="player-meta"></p>
   </dialog>
 
   <div class="ride" id="ride" aria-hidden="true"></div>
   <p class="vh" aria-live="polite" id="announcer"></p>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="pencil-ink"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
-    <symbol id="i-subway" viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="20" rx="5" fill="currentColor"/><rect x="9" y="7" width="14" height="7" rx="1.5" fill="var(--pict-bg, #fff)"/><circle cx="11" cy="18" r="1.8" fill="var(--pict-bg, #fff)"/><circle cx="21" cy="18" r="1.8" fill="var(--pict-bg, #fff)"/><path d="M10 23l-3 6h3l2-4h8l2 4h3l-3-6z" fill="currentColor"/></symbol>
-    <symbol id="i-streetcar" viewBox="0 0 32 32"><path d="M15 2h2v3h-2z M11 2h10v2H11z" fill="currentColor"/><rect x="5" y="6" width="22" height="18" rx="4" fill="currentColor"/><rect x="8" y="9" width="16" height="7" rx="1.5" fill="var(--pict-bg, #fff)"/><circle cx="10.5" cy="20" r="1.6" fill="var(--pict-bg, #fff)"/><circle cx="21.5" cy="20" r="1.6" fill="var(--pict-bg, #fff)"/><path d="M9 24l-3 5h3l2-3h10l2 3h3l-3-5z" fill="currentColor"/></symbol>
-    <symbol id="i-bike" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="21" r="5.5"/><circle cx="24.5" cy="21" r="5.5"/><path d="M7.5 21 13 11h9l2.5 10M13 11l3.5 10h-9M16.5 21 22 11M11 8h4M20 8h3l-1 3"/></g></symbol>
-    <symbol id="i-bike-stencil" viewBox="0 0 120 80"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="54" r="19"/><circle cx="96" cy="54" r="19"/><path d="M24 54 46 22h36l14 32M46 22l14 32H24M60 54 82 22M40 12h14M76 12h12l-4 10"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="m16 9.500 5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </svg>
 
   <script type="module" src="/src/main.js"></script>

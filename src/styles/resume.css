@@ -1,0 +1,23 @@
+@import '@fontsource-variable/jost';
+@import './tokens.css';
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 16px/1.4 'Jost Variable', Jost, sans-serif; color: var(--ink); background: var(--panel); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tools { max-width: 850px; margin: 0 auto; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+.tools a { padding: 12px 0; font-weight: 600; }
+.tools button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r); background: var(--ink); color: #fff; font: 600 16px 'Jost Variable', sans-serif; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.sheet { max-width: 850px; margin: 0 auto 48px; padding: clamp(28px, 7vw, 64px); background: #fff; }
+h1 { font-size: 48px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.line { font-size: 20px; font-weight: 500; margin: 8px 0 10px; }
+header { padding-bottom: 20px; border-bottom: 5px solid var(--yellow); }
+section { margin-top: 24px; }
+h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+article { display: grid; grid-template-columns: 1fr auto; gap: 0 24px; padding: 6px 0; break-inside: avoid; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+h3 span { font-weight: 400; } h3 span::before { content: '· '; }
+.when { color: var(--soft); white-space: nowrap; }
+ul { grid-column: 1 / -1; padding-left: 18px; margin-top: 2px; }
+li::marker { color: #b9b6b0; }
+@media (max-width: 600px) { article { grid-template-columns: 1fr; } }
+@media print { @page { size: letter; margin: 12mm 14mm; } body { background: #fff; font-size: 10pt; } .tools { display: none; } .sheet { padding: 0; max-width: none; margin: 0; } h1 { font-size: 26pt; } .line { font-size: 12pt; margin: 4px 0; } h2 { font-size: 12.5pt; margin-bottom: 3px; } h3 { font-size: 10pt; } section { margin-top: 11px; } article { padding: 2.5px 0; } header { padding-bottom: 10px; } }

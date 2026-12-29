@@ -2,15 +2,16 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { stations } from '../data.js';
-import { photo, image, softDot, setAnisotropy } from './textures.js';
+import { photo, softDot, setAnisotropy } from './textures.js';
 import { makeStation, makeTunnel, HALL } from './station.js';
 import { makeTrain, CAR } from './train.js';
 import { Camera35 } from './post.js';
+import { person } from './people.js';
 
 /**
- * One 3D world for every subway moment on the site. The intro, the station headers and the ride are
- * all this station seen from different places, so nothing ever has to cut: the canvas itself moves
- * from the intro, to the ride, to the header you arrive at.
+ * One 3D world for every subway moment on the site. The opening, the station headers and the ride are
+ * all this station and this train seen from different places, so nothing ever has to cut: the canvas
+ * itself moves from the opening, to the ride, to the header you arrive at.
  */
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -18,21 +19,24 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const SHUTTER = 1 / 48; // a 180 degree shutter at 24 frames a second
 
-/* The arrival, as a train does it: steady speed, then constant braking to a stop. Seconds and metres. */
-export const ARRIVE = { T: 6.6, brake: 4.2, v: 18.5 };
-const stopX = -CAR.doors[1]; // the second door of the middle car stops dead ahead of you
-function arrival(t) {
-  const { T, brake, v } = ARRIVE;
-  const a = v / brake, cruise = T - brake;
-  if (t >= T) return { x: 0, v: 0, a: 0 };
-  if (t < cruise) return { x: -(v * brake) / 2 - v * (cruise - t), v, a: 0 };
-  const r = T - t;
-  return { x: -(a * r * r) / 2, v: a * r, a: -a };
-}
-function departure(t) {
-  const a = 9.5; // brisker than a real one: you have a website to read
-  return { x: (a * t * t) / 2, v: a * t, a };
-}
+const stopX = -CAR.doors[1]; // the second door of your car stops dead ahead of the name
+const CRUISE = 16;           // metres a second in the tunnel, while you choose
+const LAMP = 5;              // the tunnel repeats every five metres
+
+/** Who is riding: [who, x, z, turn, start]. Seats face the aisle; x runs along the car. */
+const RIDERS = [
+  ['sweater', -0.77, -1.06, 0, 1], ['denim', 0.29, -1.06, 0, 3], ['hijab', -5.68, -1.06, 0, 2], ['cardigan', 5.1, -1.06, 0, 0],
+  ['hoodie', -4.25, -0.72, 0.9, 1], ['cardigan', -6.26, 1.06, Math.PI, 3],
+];
+/** Who is waiting on each platform: [who, share of the screen's half width, z, turn, start] */
+const WAITING = {
+  home: [['blue', -0.77, 1.35, 0.9, 1], ['hoodie', 0.78, 1.0, -0.8, 2]],
+  social: [['blazer', -0.77, 1.2, 0.7, 0], ['vest', 0.78, 0.95, -0.7, 2]],
+  'case-studies': [['vest', -0.77, 1.1, 0.8, 1], ['blue', 0.78, 1.3, -1, 3]],
+  projects: [['hoodie', -0.77, 1.2, 0.7, 0], ['blazer', 0.78, 1.0, -0.6, 2]],
+  art: [['blue', -0.77, 1.0, 1.1, 2], ['vest', 0.78, 1.3, -0.9, 0]],
+  contact: [['blazer', -0.77, 1.0, 0.6, 1], ['hoodie', 0.78, 1.25, -0.8, 3]],
+};
 
 export async function createWorld({ still = false } = {}) {
   const canvas = document.createElement('canvas');
@@ -63,48 +67,57 @@ export async function createWorld({ still = false } = {}) {
   scene.fog = new THREE.FogExp2(0x15120e, 0.012);
   const camera = new THREE.PerspectiveCamera(42, 1.6, 0.05, 160);
   const st = await makeStation(tex);
-  const { train, makeCar } = await makeTrain(tex);
+  const { makeCar, makeNeighbour } = await makeTrain(tex);
   const tunnel = makeTunnel(tex);
   const cabin = makeCar(); // the car you ride in
-  scene.add(st.group, train, tunnel, cabin);
-  train.position.set(-200, 0, HALL.trackZ);
+  for (const s of [-1, 1]) { const n = makeNeighbour(); n.position.x = s * CAR.pitch; cabin.add(n); }
+  scene.add(st.group, tunnel, cabin);
   cabin.position.set(stopX, 0, HALL.nearTrackZ);
-  cabin.visible = tunnel.visible = train.visible = false;
+  cabin.visible = tunnel.visible = false;
 
-  /* ---- lights that move: headlights, the glow from the train's windows, tunnel lamps ---- */
-  const head = new THREE.SpotLight(0xfff0d2, 0, 60, 0.62, 0.85, 1.55);
-  head.castShadow = true;
-  head.shadow.mapSize.set(q.shadow, q.shadow);
-  head.shadow.camera.near = 0.5; head.shadow.camera.far = 40;
-  head.shadow.bias = -0.0008; head.shadow.radius = 4;
-  scene.add(head, head.target);
-  const cabinLight = new THREE.RectAreaLight(0xfff3dc, 0, 10, 0.7);
+  /* ---- lights that move: the car's own strips and the tunnel lamps ---- */
+  const cabinLight = new THREE.RectAreaLight(0xfff3dc, 0, 10, 0.9);
+  cabinLight.position.set(1.4, 2.26, HALL.nearTrackZ);
+  cabinLight.rotation.set(-Math.PI / 2, 0, 0);
   scene.add(cabinLight);
+  const cabinFill = new THREE.HemisphereLight(0xfff6e6, 0x8a7f74, 0);
+  scene.add(cabinFill);
   const lamp = new THREE.PointLight(0xffd59a, 0, 9, 1.6);
   scene.add(lamp);
   const dot = softDot();
-  const flares = [1, -1].map((s) => {
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: new THREE.Color(3.2, 2.8, 2.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-    f.position.set(train.noseX + 0.05, 0.2, s * 0.98);
-    train.add(f);
-    return f;
-  });
-  // haze in the beam
-  const beamGeo = new THREE.CylinderGeometry(2.7, 0.16, 15, 28, 1, true);
-  beamGeo.rotateZ(-Math.PI / 2); beamGeo.translate(7.5, 0, 0);
-  const beamMat = new THREE.ShaderMaterial({
-    uniforms: { uK: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    vertexShader: 'varying vec3 vP; varying float vF; void main(){ vP = position; vec4 m = modelViewMatrix * vec4(position,1.); vF = abs(dot(normalize(normalMatrix * normal), normalize(-m.xyz))); gl_Position = projectionMatrix * m; }',
-    fragmentShader: `varying vec3 vP; varying float vF; uniform float uK, uT;
-      float n(vec3 p) { return sin(p.x * 1.7 + uT) * sin(p.y * 2.9 - uT * .6) * sin(p.z * 2.3 + uT * .4) * .5 + .5; }
-      void main() { float a = pow(clamp(1. - vP.x / 15., 0., 1.), 2.) * pow(clamp(vF, 0., 1.), 1.6) * (.55 + .45 * n(vP)); gl_FragColor = vec4(vec3(1., .9, .72) * a * uK, 1.); }`,
-  });
-  const beams = [1, -1].map((s) => {
-    const b = new THREE.Mesh(beamGeo, beamMat);
-    b.position.set(train.noseX, 0.2, s * 0.98); b.rotation.z = -0.01;
-    train.add(b);
-    return b;
-  });
+
+  /* ---- people: they arrive after the room does, so the page never waits long for them ---- */
+  const movers = { cabin: [], platform: [] };
+  const crowd = new Map();
+  const shade = (p, k = 0.7) => { const c = st.contact(k, k * 0.8, 0, 0, 0.6, p.who); c.position.set(0, 0.004, 0); return p; };
+  const riders = Promise.all(RIDERS.map(async ([n, x, z, turn, at]) => {
+    const p = await person(n, { x, z, turn, at });
+    if (p) { cabin.add(shade(p).who); movers.cabin.push(p); }
+  }));
+  function waiting(id) {
+    if (!WAITING[id]) return Promise.resolve([]);
+    if (!crowd.has(id)) crowd.set(id, Promise.all(WAITING[id].map(async ([n, side, z, turn, at]) => {
+      const p = await person(n, { z, turn, at });
+      if (!p) return null;
+      p.side = side; p.z = z; p.who.visible = false;
+      st.group.add(shade(p).who);
+      return p;
+    })).then((ps) => ps.filter(Boolean)));
+    return crowd.get(id);
+  }
+  /** Stand them near the edges of the picture, clear of the name, whatever shape the screen is */
+  function place() {
+    const half = Math.tan((base.fov * Math.PI) / 360) * aspect;
+    for (const p of movers.platform) {
+      // on a phone there is room for one, standing further back beside the poster
+      const tall = aspect < 1, z = tall ? 0.2 : p.z;
+      const reach = (base.p.z - z) * half;
+      // on wide screens the columns take the edges: stand just inside them
+      const x = tall ? 0.56 * reach : Math.sign(p.side) * Math.min(Math.abs(p.side) * reach, (base.p.z - z) * (half / aspect) * 1.3 - 0.18);
+      p.who.position.set(x, 0, z);
+      p.who.visible = !tall || p.side > 0;
+    }
+  }
 
   /* ---- dust in the tube light ---- */
   const DUST = small ? 160 : 320;
@@ -118,28 +131,14 @@ export async function createWorld({ still = false } = {}) {
   dustPts.frustumCulled = false;
   st.group.add(dustPts);
 
-  /* ---- loose pages from his sketchbook: light, flat, and in the way of the wind ---- */
-  const PAGE = 0.3;
-  const pages = (await Promise.all(['port-lands-2025', 'streetcar-stop-on-spadina-avenue-at-sullivan', 'art-yzd-experience-centre', 'ttc-line-1-subway-train-at-dundas-poster', 'sunset-toronto-skyline-panorama-crop-from-snake']
-    .map((n) => image(`/media/sketch/${n}.jpg`).catch(() => null)))).filter(Boolean).map((t, i) => {
-    const w = PAGE * 1.32;
-    const geo = new THREE.PlaneGeometry(w, w / 1.42, 8, 5); geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: 0.5, color: 0xf0ece2 });
-    const m = new THREE.Mesh(geo, mat);
-    m.castShadow = true;
-    st.group.add(m);
-    const home = [[-1.35, 2.0], [0.62, 1.25], [1.55, 2.55], [-0.35, 2.75], [-2.6, 1.3]][i];
-    return { m, base: geo.attributes.position.array.slice(), home, p: V(home[0], 0.012, home[1]), v: V(0, 0, 0), r: new THREE.Euler(0, i * 1.9 + 0.4, 0), w: V(0, 0, 0), curl: 0, k: 0.8 + ((i * 7) % 5) * 0.12 };
-  });
-
   /* ---- environment: the station photographs itself once per livery, so steel and glass reflect the real room ---- */
   const pmrem = new THREE.PMREMGenerator(renderer);
   const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
   const cube = new THREE.CubeCamera(0.1, 60, cubeRT);
   let envRT = null;
   function photograph() {
-    const vis = [train.visible, cabin.visible, tunnel.visible, dustPts.visible];
-    train.visible = cabin.visible = tunnel.visible = dustPts.visible = false;
+    const vis = [cabin.visible, tunnel.visible, dustPts.visible];
+    cabin.visible = tunnel.visible = dustPts.visible = false;
     const sx = st.group.position.x; st.group.position.x = 0;
     st.floorMat.userData.u.uShine.value = 0;
     scene.environment = null;
@@ -150,7 +149,7 @@ export async function createWorld({ still = false } = {}) {
     envRT?.dispose(); envRT = next;
     st.floorMat.userData.u.uShine.value = 1;
     st.group.position.x = sx;
-    [train.visible, cabin.visible, tunnel.visible, dustPts.visible] = vis;
+    [cabin.visible, tunnel.visible, dustPts.visible] = vis;
   }
 
   /* ---- the floor's mirror ---- */
@@ -194,14 +193,10 @@ export async function createWorld({ still = false } = {}) {
   /* State                                                              */
   /* ================================================================== */
   const S = {
-    trainT: -1, departT: -1, doors: 0, lead: 0,  // the far track
-    rideS: 0, rideV: 0, cabinDoors: 1, riding: 0, D: 1, // the near track
-    walk: 0, inside: 0, flash: 0, dark: 0, exposure: 1, dim: 0,
-    wind: 0, time: 0, idle: 0, flick: 1,
+    rideS: 0, rideV: 0, cruise: 0, cabinDoors: 1, riding: 0, D: 1, // the near track
+    inside: 0, seat: 0, sit: 0, out: 0, dark: 0, exposure: 1, time: 0, flick: 1,
   };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const body = { pitch: 0, pv: 0, y: 0, yv: 0 };    // the train on its springs
-  const swing = { a: 0, v: 0, b: 0, bv: 0 };         // the hanging sign
   let host = null, W = 0, H = 0, skin = null, aspect = 1.6;
   let visible = true, running = false, dead = false, needEnv = true;
   let resolution = 1;
@@ -230,6 +225,7 @@ export async function createWorld({ still = false } = {}) {
     st.setPortrait(aspect < 1, 2 * (base.p.z - HALL.wallZ) * Math.tan((base.fov * Math.PI) / 360) * aspect);
     const reach = (base.p.z - st.signZ) * Math.tan((base.fov * Math.PI) / 360);
     st.hangSign(base.p.y - 0.08 + reach * (1 - (2 * (BAR + 10)) / H));
+    place();
   }
 
   /* ================================================================== */
@@ -238,105 +234,15 @@ export async function createWorld({ still = false } = {}) {
   function step(dt) {
     S.time += dt;
     const t = S.time;
-    let a = null;
-    if (S.departT >= 0) a = departure(S.departT);
-    else if (S.trainT >= 0) a = arrival(S.trainT);
-    const v = a ? a.v : 0;
-    train.visible = !!a && a.x < 95;
-    if (a) {
-      // carbody on air springs: it dives under braking and rocks back when it stops
-      body.pv += (-body.pitch * 70 - body.pv * 5.5 + a.a * 0.028) * dt;
-      body.pitch += body.pv * dt;
-      body.yv += (-body.y * 210 - body.yv * 7 + (Math.random() - 0.5) * v * 1.5) * dt;
-      body.y += body.yv * dt;
-      train.position.set(stopX + a.x, body.y * 0.5, HALL.trackZ);
-      train.rotation.z = body.pitch * 0.02;
-      train.position.x += body.pitch * 0.9;
-      train.openDoors(S.doors);
-    }
-    const nose = train.position.x + train.noseX, tail = train.position.x + train.tailX;
+    for (const p of S.riding > 0.5 ? movers.cabin : movers.platform) p.move(dt);
+    if (S.riding > 0.5) for (const p of movers.platform) p.move(dt);
 
-    /* light from the train */
-    const on = train.visible ? 1 : 0;
-    const near = smooth(-70, -14, nose);
-    head.intensity = on * 520 * near * (nose < 24 ? 1 : 0.4);
-    head.position.set(nose + 0.4, 0.55, HALL.trackZ + 0.2);
-    head.target.position.set(nose + 12, 0.75, HALL.trackZ + 0.7);
-    beamMat.uniforms.uK.value = on * 0.2 * near; beamMat.uniforms.uT.value = t * 1.4;
-    for (const f of flares) {
-      const facing = smooth(5, -9, nose - camera.position.x);
-      const s = mix(0.6, 7, facing);
-      f.scale.set(s, s, 1); f.material.opacity = on * mix(0.12, 0.85, facing) * near;
-    }
-    if (S.riding > 0.5) {
-      cabinLight.position.set(0, 2.24, HALL.nearTrackZ); cabinLight.rotation.set(-Math.PI / 2, 0, 0);
-      cabinLight.width = 9; cabinLight.height = 1.6; cabinLight.intensity = 1.5;
-    } else {
-      // the spill from its windows slides along the platform with it
-      const l = Math.max(-14, tail), r = Math.min(14, nose - 1);
-      const w = Math.max(0, r - l);
-      cabinLight.width = Math.max(0.01, w); cabinLight.height = 0.8;
-      cabinLight.position.set((l + r) / 2, 1.42, HALL.trackZ + CAR.HALF + 0.03);
-      cabinLight.rotation.set(0, Math.PI, 0);
-      cabinLight.intensity = on && w > 0 ? 3.1 : 0;
-    }
-
-    /* wind: a pressure wave ahead of the nose, then a drag alongside */
-    const ahead = v * Math.exp(-(((nose - 1.5) / 7) ** 2));
-    const along = nose > 0 && tail < 0 ? v * 0.42 : 0;
-    S.wind += ((ahead * 0.55 + along) - S.wind) * Math.min(1, dt * 5);
-    const wind = S.wind;
-
-    /* the sign: pendulum with air drag */
-    swing.v += (-swing.a * (9.81 / 0.62) - swing.v * 0.55 + wind * 0.11 * (1 + 0.6 * Math.sin(t * 7.3))) * dt;
-    swing.a += swing.v * dt;
-    swing.bv += (-swing.b * 22 - swing.bv * 0.7 + wind * 0.1 * Math.sin(t * 5.1)) * dt;
-    swing.b += swing.bv * dt;
-    st.sign.rotation.set(-swing.a * 0.55, swing.b * 0.35, swing.a * 0.25);
-
-    /* paper: gravity, lift, drag, tumble, floor */
-    for (const g of pages) {
-      const gust = wind * g.k * Math.exp(-g.p.z * 0.32) * (0.75 + 0.45 * Math.sin(t * 9 + g.home[0] * 5));
-      const airborne = g.p.y > 0.02;
-      const flat = Math.abs(Math.cos(g.r.x) * Math.cos(g.r.z));
-      const rel = gust - g.v.x;
-      g.v.x += rel * (airborne ? 2.6 : gust > 2.4 ? 1.3 : 0) * dt;
-      const lift = Math.max(0, gust - 2.6) * 3.4 * Math.exp(-g.p.y * 1.25);
-      g.v.y += (-9.81 + lift - g.v.y * (airborne ? 3 + flat * 5.5 : 0)) * dt;
-      g.v.z += ((airborne ? 0.5 * Math.sin(t * 3 + g.home[1] * 7) + (g.home[1] - g.p.z) * 0.6 : 0) - g.v.z * 1.6) * dt;
-      if (airborne) {
-        g.w.x += (Math.sin(t * 5.5 + g.k * 20) * gust * 1.1 - g.w.x * 2.2 - g.r.x * 3) * dt;
-        g.w.z += (Math.cos(t * 4.7 + g.k * 11) * gust * 1.2 - g.w.z * 2.2 - g.r.z * 3) * dt;
-        g.w.y += (gust * 0.35 * Math.sin(g.k * 40) - g.w.y * 1.2) * dt;
-      } else {
-        g.w.multiplyScalar(Math.max(0, 1 - dt * 9));
-        g.r.x *= Math.max(0, 1 - dt * 8); g.r.z *= Math.max(0, 1 - dt * 8);
-        g.v.x *= Math.max(0, 1 - dt * (gust > 2.4 ? 1 : 7));
-      }
-      g.p.addScaledVector(g.v, dt);
-      g.r.x += g.w.x * dt; g.r.y += g.w.y * dt; g.r.z += g.w.z * dt;
-      if (g.p.y < 0.012) { g.p.y = 0.012; if (g.v.y < 0) g.v.y *= -0.08; }
-      g.p.z = Math.min(4.2, Math.max(0.75, g.p.z));
-      if (g.p.x > 6) { g.p.x = -6; }               // it blows out of frame and comes round again
-      const curl = Math.min(0.055, gust * 0.0065) + (airborne ? 0.012 : 0.003);
-      g.curl += (curl - g.curl) * Math.min(1, dt * 9);
-      const pos = g.m.geometry.attributes.position, b = g.base;
-      for (let i = 0; i < pos.count; i++) {
-        const bx = b[i * 3];
-        pos.setY(i, g.curl * ((bx / 0.2) ** 2) + g.curl * 0.35 * Math.sin(t * 22 + bx * 24) * Math.min(1, gust * 0.2));
-      }
-      pos.needsUpdate = true;
-      if (gust > 0.4 || airborne) g.m.geometry.computeVertexNormals();
-      g.m.position.copy(g.p); g.m.rotation.copy(g.r);
-    }
-
-    /* dust rides the same air */
+    /* dust in still air */
     const p = dust.p, dv = dust.v;
     for (let i = 0; i < DUST; i++) {
-      const j = i * 3, z = p[j + 2];
-      const local = wind * Math.exp(-Math.max(0, z) * 0.35) * 0.8;
-      dv[j] += (local + Math.sin(t * 0.4 + i) * 0.03 - dv[j]) * Math.min(1, dt * 3);
-      dv[j + 1] += (Math.sin(t * 0.5 + i * 1.7) * 0.03 + local * 0.12 * Math.sin(i + t * 6) - dv[j + 1]) * Math.min(1, dt * 2);
+      const j = i * 3;
+      dv[j] += (Math.sin(t * 0.4 + i) * 0.03 - dv[j]) * Math.min(1, dt * 3);
+      dv[j + 1] += (Math.sin(t * 0.5 + i * 1.7) * 0.03 - dv[j + 1]) * Math.min(1, dt * 2);
       p[j] += dv[j] * dt; p[j + 1] += dv[j + 1] * dt; p[j + 2] += Math.sin(t * 0.3 + i * 2.1) * 0.02 * dt;
       if (p[j] > 7) p[j] -= 14; if (p[j] < -7) p[j] += 14;
       if (p[j + 1] > 3) p[j + 1] = 0.05; if (p[j + 1] < 0) p[j + 1] = 2.9;
@@ -348,16 +254,19 @@ export async function createWorld({ still = false } = {}) {
     S.flick += ((buzz ? 0.12 : 1) - S.flick) * Math.min(1, dt * 40);
     for (const u of st.tubes) {
       const f = u.i === 2 && u.z < 1 ? S.flick : 1;
-      u.m.color.copy(st.tubeColor).multiplyScalar(9 * f * (1 - S.dim));
+      u.m.color.copy(st.tubeColor).multiplyScalar(9 * f);
     }
-    st.rows[0].intensity = 44 * (0.94 + 0.06 * S.flick) * (1 - S.dim * 0.8);
-    st.rows[1].intensity = 30 * (1 - S.dim * 0.8);
+    st.rows[0].intensity = 44 * (0.94 + 0.06 * S.flick);
+    st.rows[1].intensity = 30;
 
     /* the ride: you are still, the city moves */
     const riding = S.riding > 0.5;
     cabin.visible = riding; tunnel.visible = riding;
+    cabinLight.intensity = riding ? 2.3 : 0;
+    cabinFill.intensity = riding ? 0.5 * S.inside : 0;
     if (riding) {
       const D = S.D;
+      if (S.cruise) { S.rideS += S.cruise * dt; if (S.rideS > D / 2 + LAMP / 2) S.rideS -= LAMP; }
       st.group.position.x = S.rideS < D / 2 ? -S.rideS : D - S.rideS;
       tunnel.position.x = D / 2 - S.rideS;
       cabin.openDoors(-1, S.cabinDoors);
@@ -371,36 +280,38 @@ export async function createWorld({ still = false } = {}) {
       st.group.position.x = 0;
       lamp.intensity = 0;
     }
-    return { v, nose, tail };
   }
 
   /* ================================================================== */
   /* Camera                                                             */
   /* ================================================================== */
   const eye = V(0, 0, 0), look = V(0, 0, 0);
-  function aim(m) {
+  function aim() {
     const t = S.time;
     pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
-    const drift = still ? 0 : 1 - Math.max(S.walk, S.inside);
+    const drift = still ? 0 : 1 - S.inside;
     eye.copy(base.p); look.copy(base.look);
     let fov = base.fov;
     // a held camera: slow weave, a breath, and it turns a little toward where you point
-    eye.x += drift * (Math.sin(t * 0.21) * 0.13 + pointer.x * 0.34);
-    eye.y += drift * (Math.sin(t * 0.33) * 0.02 - pointer.y * 0.07);
-    look.x += drift * (Math.sin(t * 0.17 + 1) * 0.1 - pointer.x * 0.2);
-    // the platform trembles as the train goes by
-    const rumble = Math.min(1, Math.abs(m.v) / 18) * smooth(14, 2, Math.abs(Math.min(0, m.nose))) * (train.visible ? 1 : 0);
-    eye.y += Math.sin(t * 61) * 0.0045 * rumble; eye.x += Math.sin(t * 47 + 1) * 0.0035 * rumble;
-    if (S.walk > 0) { // through the doors of the train in front of you
-      const w = S.walk, bob = Math.sin(w * Math.PI * 5) * 0.016 * Math.sin(w * Math.PI);
-      eye.lerp(V(0, 1.6 + bob, -1.25), w); eye.y += bob;
-      look.lerp(V(0, 1.5, -6), w);
-      fov = mix(fov, 58, w);
-    }
-    if (S.inside > 0) { // from the car behind the platform
-      const w = S.inside, wide = aspect < 1 ? 74 : 57;
-      eye.lerp(V(0, 1.5, 10.0), w);
-      look.lerp(V(0, 1.32, -3.6), w);
+    eye.x += drift * (Math.sin(t * 0.21) * 0.1 + pointer.x * 0.28);
+    eye.y += drift * (Math.sin(t * 0.33) * 0.02 - pointer.y * 0.06);
+    look.x += drift * (Math.sin(t * 0.17 + 1) * 0.08 - pointer.x * 0.16);
+    if (S.inside > 0) { // in the car behind the platform
+      const w = S.inside, tall = aspect < 1;
+      const p = V(0, 1.5, S.out ? 8.7 : 10.0), l = V(0, 1.32, -3.6);
+      let wide = tall ? 74 : 57;
+      if (S.seat > 0) { // on a red seat, looking across the aisle; the doors are to your left
+        const k = S.seat, y = 1.52 - 0.34 * S.sit;
+        const sx = tall ? 2.3 : 2.75, u = 1 - k; // up into the aisle first, then along it: never through a pole
+        p.set(k * k * sx + 2 * k * u * sx * 0.85, y, k * k * 9.86 + 2 * k * u * 8.6 + u * u * p.z);
+        // leaning forward is how a body gets up
+        p.z -= Math.sin(Math.PI * S.sit) * 0.22 * k;
+        l.lerp(V(tall ? 1.35 : 1.15, tall ? 1.3 : 1.36, 7.2), smooth(0, 1, k));
+        wide = mix(wide, tall ? 80 : 60, k);
+        if (!still) { l.x += k * pointer.x * 0.5; l.y -= k * pointer.y * 0.18; }
+      }
+      eye.lerp(p, w);
+      look.lerp(l, w);
       fov = mix(fov, wide, w * w);
       const sp = Math.min(1, Math.abs(S.rideV) / 30);
       eye.y += (Math.sin(t * 31) * 0.004 + Math.sin(t * 13.7) * 0.006) * sp * w;
@@ -416,15 +327,15 @@ export async function createWorld({ still = false } = {}) {
   /* ================================================================== */
   /* Frame                                                              */
   /* ================================================================== */
-  function draw(m) {
+  function draw() {
     size();
     if (needEnv) { photograph(); needEnv = false; }
-    aim(m);
-    if (S.inside < 0.6 && S.walk < 0.7) mirror();
+    aim();
+    if (S.inside < 0.6) mirror();
     const fu = lens.film.material.uniforms;
-    fu.uExposure.value = 1.15 * S.exposure * (1 - S.dim * 0.35); fu.uFlash.value = S.flash; fu.uDark.value = S.dark;
+    fu.uExposure.value = 1.15 * S.exposure; fu.uDark.value = S.dark;
     const ride = S.riding > 0.5;
-    lens.shoot(scene, camera, { shift: still ? 0 : (ride ? -S.rideV : m.v) * SHUTTER, ride, train: [m.tail, m.nose + 0.05], time: S.time });
+    lens.shoot(scene, camera, { shift: still || !ride ? 0 : -S.rideV * SHUTTER, ride, time: S.time });
   }
 
   let last = 0, slow = 0, frames = 0, skipFrame = false;
@@ -432,15 +343,14 @@ export async function createWorld({ still = false } = {}) {
     if (!running) return;
     requestAnimationFrame(frame);
     if (!visible || document.hidden || !host) { last = 0; return; }
-    const busy = S.riding || S.walk > 0 || (S.trainT >= 0 && S.trainT < 8) || S.departT >= 0;
+    const busy = S.riding > 0.5;
     // a header at rest only needs a gentle 30 frames a second
     if (!busy) { skipFrame = !skipFrame; if (skipFrame) return; }
     const raw = last ? (now - last) / 1000 : 1 / 60;
     last = now;
-    let dt = Math.min(raw, 0.1), m;
-    while (dt > 0) { const s = Math.min(dt, 1 / 90); m = step(s); dt -= s; }
-    const vr = S.rideS; S.rideV = raw > 0 ? (vr - (S.prevS ?? vr)) / raw : 0; S.prevS = vr;
-    draw(m);
+    step(Math.min(raw, 0.1));
+    const vr = S.rideS; S.rideV = S.cruise || (raw > 0 ? (vr - (S.prevS ?? vr)) / raw : 0); S.prevS = vr;
+    draw();
     if (busy && raw < 0.2) {
       frames++;
       slow = slow * 0.94 + raw * 0.06;
@@ -448,7 +358,7 @@ export async function createWorld({ still = false } = {}) {
     }
   }
   function play() { if (!running && !dead && !still) { running = true; last = 0; requestAnimationFrame(frame); } }
-  function once() { if (host && !dead) draw(step(0)); }
+  function once() { if (host && !dead) { step(0); draw(); } }
   st.group.userData.changed = () => { needEnv = true; if (still) once(); };
 
   const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; });
@@ -461,6 +371,9 @@ export async function createWorld({ still = false } = {}) {
     if (skin?.id === id) return;
     skin = byId[id];
     st.setSkin(skin);
+    for (const p of movers.platform) p.who.visible = false;
+    movers.platform = [];
+    waiting(id).then((ps) => { if (skin.id !== id || dead) return; movers.platform = ps; place(); if (still) once(); });
     needEnv = true;
   }
 
@@ -487,32 +400,37 @@ export async function createWorld({ still = false } = {}) {
       renderer.dispose();
       if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
-    board: (t) => st.setBoard(t),
-
-    /** The train you came for. Returns a timeline; hooks fire at the moments sound and words need. */
-    arrive({ onArriving, onStop, onDoors, onInside, onReveal, onDone }) {
-      const A = ARRIVE.T;
-      return gsap.timeline({ onComplete: onDone })
-        .call(() => { st.setBoard('Arriving'); onArriving?.(); }, null, 0.01)
-        .fromTo(S, { trainT: 0 }, { trainT: A, duration: A, ease: 'none', immediateRender: false }, 0)
-        .to(S, { exposure: 0.8, duration: 1.6, ease: 'sine.inOut' }, A - 5.4)
-        .to(S, { exposure: 1, duration: 1.4, ease: 'sine.inOut' }, A - 2.6)
-        .call(() => { st.setBoard('Doors open'); onStop?.(); }, null, A + 0.1)
-        .call(() => onDoors?.(), null, A + 0.3)
-        .to(S, { doors: 1, duration: 0.95, ease: 'power2.inOut' }, A + 0.4)
-        .to(S, { walk: 1, duration: 1.75, ease: 'power2.inOut' }, A + 1.0)
-        .to(S, { flash: 2.1, duration: 0.55, ease: 'power2.in' }, A + 2.2)
-        .call(() => { S.walk = 0; S.doors = 0; S.departT = 0; S.trainT = -1; st.setBoard('Departing'); onInside?.(); }, null, A + 2.78)
-        .to(S, { flash: 0, duration: 0.95, ease: 'power2.out' }, A + 2.8)
-        .to(S, { departT: 4.2, duration: 3.4, ease: 'none' }, A + 2.8)
-        .call(() => onReveal?.(), null, A + 4.5)
-        .call(() => { S.departT = -1; S.trainT = -1; st.setBoard('1 min'); }, null, A + 6.2);
+    /** Take a seat: the car is already moving, and will be until you choose. Resolves when the riders are in. */
+    sit() {
+      gsap.killTweensOf(S);
+      const D = HALL.half * 2 + tunnel.userData.LEN;
+      Object.assign(S, { D, rideS: D / 2, cruise: still ? 0 : CRUISE, riding: 1, cabinDoors: 0, inside: 1, seat: 1, sit: 1, out: 1, dark: 0, exposure: 1 });
+      dress('home');
+      return Promise.race([riders, new Promise((r) => setTimeout(r, 2500))]);
     },
-    /** Straight to a header: no train, camera on its mark */
+    /** The train slows into Liam Vu station, the doors open, you stand up and walk out to the name. */
+    alight({ onBrake, onStop, onDoors, onOut, onReveal }) {
+      const from = S.rideS, left = S.D - from, T = (2 * left) / CRUISE; // steady braking from the speed you were at
+      const o = { s: 0 };
+      S.cruise = 0; S.prevS = from;
+      return gsap.timeline()
+        .call(() => { st.setBoard('Arriving'); onBrake?.(T); }, null, 0.01)
+        .to(o, { s: 1, duration: T, ease: 'power1.out', onUpdate: () => { S.rideS = from + o.s * left; } }, 0)
+        // people get up just before the train stops
+        .to(S, { sit: 0, duration: 1.15, ease: 'power2.inOut' }, T - 0.95)
+        .call(() => { st.setBoard('Doors open'); onStop?.(); }, null, T)
+        .call(() => onDoors?.(), null, T + 0.12)
+        .to(S, { cabinDoors: 1, duration: 0.75, ease: 'power2.inOut' }, T + 0.15)
+        .to(S, { seat: 0, duration: 1.35, ease: 'power2.inOut' }, T + 0.05)
+        .to(S, { inside: 0, duration: 1.75, ease: 'power2.inOut' }, T + 0.75)
+        .call(() => onOut?.(), null, T + 1.6)
+        .call(() => { Object.assign(S, { riding: 0, rideS: 0, out: 0 }); st.setBoard('1 min'); onReveal?.(); }, null, T + 2.5);
+    },
+    /** Straight to a header: camera on its mark */
     rest() {
       gsap.killTweensOf(S);
-      Object.assign(S, { trainT: -1, departT: -1, doors: 0, walk: 0, inside: 0, riding: 0, flash: 0, dark: 0, exposure: 1, dim: 0, rideS: 0 });
-      train.visible = cabin.visible = tunnel.visible = false;
+      Object.assign(S, { inside: 0, seat: 0, sit: 0, out: 0, cruise: 0, riding: 0, dark: 0, exposure: 1, rideS: 0 });
+      cabin.visible = tunnel.visible = false;
       st.setBoard('1 min');
       if (still) once();
     },
@@ -522,7 +440,7 @@ export async function createWorld({ still = false } = {}) {
     ride(fromId, toId, { fromPlatform, onDoorsShut, onMove, swap, onArrive, onStep, onDone }) {
       gsap.killTweensOf(S);
       const LENGTH = HALL.half * 2 + tunnel.userData.LEN;
-      Object.assign(S, { D: LENGTH, rideS: 0, prevS: 0, riding: 1, cabinDoors: 1, trainT: -1, departT: -1, walk: 0, doors: 0, flash: 0, dim: 0, exposure: 1, inside: fromPlatform ? 0 : 1 });
+      Object.assign(S, { D: LENGTH, rideS: 0, prevS: 0, riding: 1, cabinDoors: 1, cruise: 0, seat: 0, sit: 0, out: 0, exposure: 1, inside: fromPlatform ? 0 : 1 });
       dress(fromId);
       let turned = false;
       const o = { s: 0 };
@@ -557,12 +475,12 @@ export async function createWorld({ still = false } = {}) {
   dress('home');
   Object.assign(base, pose(1.6));
   renderer.setSize(96, 60, false); lens.setSize(96, 60); mirrorRT.setSize(48, 30);
-  train.visible = cabin.visible = tunnel.visible = true;
-  train.position.x = stopX;
+  await waiting('home');
+  cabin.visible = tunnel.visible = true;
   renderer.setRenderTarget(lens.scene);
   await renderer.compileAsync(scene, camera);           // without reflections, for the self-portrait
   photograph(); needEnv = false;
-  train.visible = cabin.visible = tunnel.visible = true;
+  cabin.visible = tunnel.visible = true;
   renderer.setRenderTarget(lens.scene);
   await renderer.compileAsync(scene, camera);
   renderer.setRenderTarget(null);
@@ -570,16 +488,17 @@ export async function createWorld({ still = false } = {}) {
   scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
   camera.position.copy(base.p); camera.lookAt(base.look); camera.updateMatrixWorld();
   mirror();
-  lens.shoot(scene, camera, { shift: 0.1, train: [-40, 40] });
+  lens.shoot(scene, camera, { shift: 0.1, ride: true });
   culled.forEach((o) => { o.frustumCulled = true; });
-  train.visible = cabin.visible = tunnel.visible = false;
+  cabin.visible = tunnel.visible = false;
   W = H = 0;
   // the other stations' names and posters follow when the page is quiet
   const quiet = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
-  const queue = ['social', 'art', 'contact', 'case-studies', 'projects', 'shrine'];
+  const queue = ['social', 'art', 'contact', 'case-studies', 'projects'];
   const next = () => {
     const id = queue.shift();
     if (!id || dead) return;
+    waiting(id);
     st.textures(byId[id]).then((ts) => {
       const one = () => { const t = ts.shift(); if (t && !dead) { renderer.initTexture(t); quiet(one); } else quiet(next); };
       one();
