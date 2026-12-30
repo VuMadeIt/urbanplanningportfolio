@@ -44,6 +44,10 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
   that moves between them. `index.js` physics, camera, timelines; `station.js` the platform and its liveries, posters;
   `train.js` the Toronto Rocket; `post.js` shutter blur, bloom, film; `textures.js` tiles, signs, decals.
   CC0 photographs in `public/world/`. The train stops 6.6 s in (`ARRIVE.T`), matched to `public/audio/train-arrive.mp3`: change both or neither
+- `src/world/streets.js`: the two stops above ground, each its own scene in the same world: the bike underpass (`case-studies`)
+  and the street with the streetcar (`projects`). `placeOf()` in `index.js` picks them; `api.bike()` and `api.streetcar()` are the
+  rides there, and both end on the header's own camera. They are built when the page is quiet, or on first visit. The projects stop
+  pole sits under its page link (`.street-stop`): move both or neither. Drawing pauses while the page scrolls
 - Headless Chromium may get the flat site (software rendering); to be sure of filming the 3D one, launch with `--use-angle=swiftshader
   --enable-unsafe-swiftshader --ignore-gpu-blocklist` and strip `failIfMajorPerformanceCaveat` in an init script
 - `src/ride.js`: transitions, chosen by the destination's mode: `subway` (inside the car: doors, tunnel), `streetcar` (stop, Flexity pulls in), `bike` (green lane, cyclist)

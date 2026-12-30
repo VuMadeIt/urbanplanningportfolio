@@ -83,3 +83,28 @@
 .bar .linemap-list a[aria-current='page'] { text-decoration: none; font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .bar .linemap-list a:hover { color: var(--yellow); } .bar .linemap-list a:hover::before { background: #fff; } }
 .bar :focus-visible { outline-color: var(--yellow); }
+
+/* =========================================================
+   Above ground: the bike lane and the streetcar stop, in the same 3D
+   ========================================================= */
+.has-world .hero--bike, .has-world .hero--street { position: relative; height: 100svh; background: #0b0a09; }
+.has-world .hero--bike .lane, .has-world .hero--street .street { position: static; background: none; }
+.has-world .hero--bike :is(.lane-line, .lane-stencil, .lane-arrow), .has-world .hero--street :is(.street-skyline, .street-road) { display: none; }
+.has-world .hero--bike .road-name, .has-world .hero--street .street-name { opacity: 0; }
+.has-world .hero--street .street { height: 0; min-height: 0; }
+.has-world .hero--street .street-stop { left: 94%; right: auto; bottom: 22%; width: 96px; height: 46%; margin-left: -48px; z-index: 2; }
+.has-world .hero--street .street-stop svg { opacity: 0; }
+.has-world :is(.lane-foot, .street-foot) {
+  position: absolute; inset: auto 0 0; z-index: 1; background: none; display: flex; flex-direction: row;
+  align-items: flex-end; justify-content: space-between; gap: var(--gutter); min-height: 0; padding: 18px var(--m) 24px;
+}
+.has-world :is(.lane-foot, .street-foot) .hero-lead { background: var(--ink); color: #fff; padding: 14px 18px; max-width: 48ch; }
+.has-world :is(.lane-foot, .street-foot) .next-sign { background: var(--ink); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .has-world :is(.lane-foot, .street-foot) .next-sign:hover { background: var(--yellow); color: var(--ink); } }
+.ride-board { position: absolute; left: var(--m); bottom: 24px; margin: 0; padding: 14px 18px; background: var(--ink); color: #fff; font-size: var(--t-body); }
+@media (max-width: 760px) {
+  .has-world :is(.lane-foot, .street-foot) { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 16px; }
+  .has-world :is(.lane-foot, .street-foot) .next-sign { align-self: flex-start; }
+  .has-world .hero--street .street-stop { left: 94%; width: 48px; margin-left: -24px; bottom: 36%; height: 24%; }
+}
+@media (max-height: 520px) { .has-world :is(.hero--bike, .hero--street) { min-height: 0; } }

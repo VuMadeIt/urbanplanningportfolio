@@ -29,7 +29,7 @@ export function ride(fromId, toId, { swap, reveal, speed = 1 }) {
   target = toId;
   if (reduced.matches) return fade(to, swap, reveal);
   const kind = to.mode;
-  const run = kind === 'bike' ? bikeRide : kind === 'streetcar' ? streetcarRide : world3D.live ? subwayRide3D : subwayRide;
+  const run = kind === 'bike' ? (world3D.live ? bikeRide3D : bikeRide) : kind === 'streetcar' ? (world3D.live ? streetcarRide3D : streetcarRide) : world3D.live ? subwayRide3D : subwayRide;
   const tl = run(from, to, swap, reveal);
   tl.timeScale(speed);
   return tl;
@@ -65,7 +65,7 @@ function fade(to, swap, reveal) {
   const f = el.firstChild;
   active = gsap.timeline({ onComplete: end })
     .fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' })
-    .call(swap)
+    .call(() => { swap(); headerWorld(to.id); })
     .to(f, { opacity: 0, duration: 0.3, ease: 'none' })
     .call(() => reveal?.());
   return active;
@@ -121,7 +121,7 @@ function subwayRide3D(from, to, swap, reveal) {
   if (!firstRide) chimeClose();
   say(announce, { delay: firstRide ? 0 : 0.5 });
   firstRide = false;
-  w.mount(el.querySelector('.ride-world'), from.id);
+  w.mount(el.querySelector('.ride-world'), from.id, { inside: true });
   active = w.ride(from.id, to.id, {
     fromPlatform,
     onDoorsShut: () => doorsMove(),
@@ -143,6 +143,28 @@ function subwayRide3D(from, to, swap, reveal) {
   const tl = active.pause();
   requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); }));
   return active;
+}
+
+/* Above ground in 3D. Both end on the header's own picture, so the page takes over without a cut */
+function placeRide(to, reveal, label, start) {
+  const { el, end } = begin(`<div class="ride-world"></div><p class="ride-board"><span>${label}</span> <strong>${to.name}</strong></p>`, 'ride--world');
+  const w = world3D.live;
+  w.mount(el.querySelector('.ride-world'), to.id);
+  active = start(w, () => { end(); headerWorld(to.id); reveal?.(); });
+  const board = el.querySelector('.ride-board');
+  active.fromTo(board, { yPercent: 160 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }, 0.4)
+    .to(board, { opacity: 0, duration: 0.3, ease: 'none' }, active.duration() - 0.9);
+  const tl = active.pause();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); }));
+  return active;
+}
+function bikeRide3D(from, to, swap, reveal) {
+  outdoors(3); bell(); say(['next-case-studies'], { delay: 0.6 });
+  return placeRide(to, reveal, 'Bike lane to', (w, onDone) => w.bike({ swap, onDone }));
+}
+function streetcarRide3D(from, to, swap, reveal) {
+  gong(); say(['next-projects'], { delay: 0.7 });
+  return placeRide(to, reveal, 'Next streetcar', (w, onDone) => w.streetcar({ swap, onStop: () => doorsMove(0.1), onLeave: gong, onDone }));
 }
 
 function subwayRide(from, to, swap, reveal) {

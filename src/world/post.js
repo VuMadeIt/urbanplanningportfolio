@@ -19,17 +19,18 @@ export class Camera35 {
       vertexShader: VERT,
       uniforms: {
         tColor: { value: null }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uVP: { value: new THREE.Matrix4() },
-        uEye: { value: new THREE.Vector3() }, uShift: { value: 0 }, uRide: { value: 0 }, uTrain: { value: new THREE.Vector2() }, uSeed: { value: 0 },
+        uEye: { value: new THREE.Vector3() }, uShift: { value: 0 }, uRide: { value: 0 }, uTrain: { value: new THREE.Vector2() }, uBox: { value: new THREE.Vector4(-3.36, -0.1, -1.02, 2.9) }, uSeed: { value: 0 },
       },
       fragmentShader: `
         #define TAPS ${taps}
         varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform mat4 uInv, uVP; uniform vec3 uEye;
-        uniform float uShift, uRide, uSeed; uniform vec2 uTrain;
+        uniform float uShift, uRide, uSeed; uniform vec2 uTrain; uniform vec4 uBox; // where the vehicle runs: z from, to; y from, to
         vec3 worldAt(vec2 uv, float d) { vec4 p = uInv * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
         // what moves: the train on the far track, or everything beyond the doors of the car you are in
         float moving(vec3 p) {
+          if (uRide > 1.5) return step(1.5, distance(p, uEye));   // riding a bike: all but the handlebars
           if (uRide > .5) return step(p.z, 7.12);
-          return step(-3.36, p.z) * step(p.z, -.1) * step(-1.02, p.y) * step(p.y, 2.9) * step(uTrain.x, p.x) * step(p.x, uTrain.y);
+          return step(uBox.x, p.z) * step(p.z, uBox.y) * step(uBox.z, p.y) * step(p.y, uBox.w) * step(uTrain.x, p.x) * step(p.x, uTrain.y);
         }
         vec2 toScreen(vec3 p) { vec4 c = uVP * vec4(p, 1.); return c.xy / c.w * .5 + .5; }
         void main() {
@@ -39,9 +40,9 @@ export class Camera35 {
           float m = moving(p);
           if (uRide > .5) { if (m < .5) { gl_FragColor = own; return; } }
           else if (m < .5) {
-            if (p.z > -.1) { gl_FragColor = own; return; }      // in front of the train: sharp
+            if (p.z > uBox.y) { gl_FragColor = own; return; }      // in front of the train: sharp
             vec3 dir = p - uEye;                                  // behind it: does the train sweep through here?
-            p = uEye + dir * ((-.2 - uEye.z) / dir.z);
+            p = uEye + dir * ((uBox.y - .1 - uEye.z) / dir.z);
           }
           vec2 s = toScreen(p + vec3(uShift, 0., 0.)) - vUv;
           s *= min(1., .22 / max(length(s), 1e-5));
@@ -93,7 +94,7 @@ export class Camera35 {
     this.film.material.uniforms.uAspect.value = w / h;
   }
 
-  shoot(scene, camera, { shift = 0, ride = false, train = [0, 0], time = 0 }) {
+  shoot(scene, camera, { shift = 0, ride = 0, train = [0, 0], box = [-3.36, -0.1, -1.02, 2.9], time = 0 }) {
     const r = this.renderer;
     r.setRenderTarget(this.scene);
     r.render(scene, camera);
@@ -102,7 +103,7 @@ export class Camera35 {
     u.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     u.uInv.value.copy(u.uVP.value).invert();
     u.uEye.value.setFromMatrixPosition(camera.matrixWorld);
-    u.uShift.value = shift; u.uRide.value = ride ? 1 : 0; u.uTrain.value.set(...train); u.uSeed.value = (time * 60) % 61;
+    u.uShift.value = shift; u.uRide.value = +ride; u.uBox.value.set(...box); u.uTrain.value.set(...train); u.uSeed.value = (time * 60) % 61;
     r.setRenderTarget(this.blurred);
     this.blur.render(r);
     const out = this.blurred;

@@ -19,11 +19,11 @@ export const postersFor = (id) => POSTERS[id] || POSTERS.home;
 const srgb = (c) => new THREE.Color(c);
 
 /** The tile wall: colours, trim band, painted name and grime, all in one material. */
-function wallMaterial(maps, tex) {
+export function wallMaterial(maps, tex, { trimLow = HALL.trimLow } = {}) {
   const u = {
     uWall: { value: srgb('#dcd8dc') }, uTrim: { value: srgb('#1c1c1e') }, uInk: { value: srgb('#1c1c1e') },
     uName: { value: null }, uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-    uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: HALL.trimLow },
+    uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: trimLow },
   };
   const m = new THREE.MeshStandardMaterial({ normalMap: maps.normal, roughness: 0.1, metalness: 0, envMapIntensity: 1.5 });
   m.normalScale.set(0.8, 0.8);
