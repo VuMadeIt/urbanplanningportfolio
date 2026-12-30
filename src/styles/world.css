@@ -90,7 +90,8 @@
 .has-world .hero--bike, .has-world .hero--street { position: relative; height: 100svh; background: #0b0a09; }
 .has-world .hero--bike .lane, .has-world .hero--street .street { position: static; background: none; }
 .has-world .hero--bike :is(.lane-line, .lane-stencil, .lane-arrow), .has-world .hero--street :is(.street-skyline, .street-road) { display: none; }
-.has-world .hero--bike .road-name, .has-world .hero--street .street-name { opacity: 0; }
+/* not opacity: the entrance animates that, and the drawn header needs it back if 3D fails */
+.has-world .hero--bike .road-name, .has-world .hero--street .street-name { color: transparent; }
 .has-world .hero--street .street { height: 0; min-height: 0; }
 .has-world .hero--street .street-stop { left: 94%; right: auto; bottom: 22%; width: 96px; height: 46%; margin-left: -48px; z-index: 2; }
 .has-world .hero--street .street-stop svg { opacity: 0; }
