@@ -20,7 +20,7 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 
 ## Checks (dev-only, in `.taste-skill/tests/`)
 - `node .taste-skill/tests/live/e2e.mjs [url] [--phone]`: rides the whole site (intro, every station, back, reel player,
-  stops sheet, shrine, sound toggle, deep link, live counts), and fails on any failed request or console error
+  stops sheet, sound toggle, deep link, live counts), and fails on any failed request or console error
 - `node .taste-skill/tests/mobile/audit.mjs [--shots] [--sizes=390x844,768x1024] [--only=social,art]`: phone/tablet
   overflow, 2-word text columns, small text, small tap targets
 - `node .taste-skill/tests/mobile/hero.mjs [--shots]`: anything in a hero cut off, incl. short phones and landscape
@@ -47,7 +47,7 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - `src/world/streets.js`: the two stops above ground, each its own scene in the same world: the bike underpass (`case-studies`)
   and the street with the streetcar (`projects`). `placeOf()` in `index.js` picks them; `api.bike()` and `api.streetcar()` are the
   rides there, and both end on the header's own camera. They are built when the page is quiet, or on first visit. The projects stop
-  pole sits under its page link (`.street-stop`): move both or neither. Drawing pauses while the page scrolls
+  pole lines up with the drawn one (`.street-stop`). Drawing pauses while the page scrolls
 - Headless Chromium may get the flat site (software rendering); to be sure of filming the 3D one, launch with `--use-angle=swiftshader
   --enable-unsafe-swiftshader --ignore-gpu-blocklist` and strip `failIfMajorPerformanceCaveat` in an init script
 - `src/ride.js`: transitions, chosen by the destination's mode: `subway` (inside the car: doors, tunnel), `streetcar` (stop, Flexity pulls in), `bike` (green lane, cyclist)

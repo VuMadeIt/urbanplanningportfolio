@@ -693,7 +693,7 @@ export async function createWorld({ still = false } = {}) {
   W = H = 0;
   // the other stations' names and posters follow when the page is quiet
   const quiet = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
-  const queue = ['social', 'art', 'contact', 'case-studies', 'projects', 'shrine'];
+  const queue = ['social', 'art', 'contact', 'case-studies', 'projects'];
   const next = () => {
     const id = queue.shift();
     if (dead) return;

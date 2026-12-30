@@ -5,11 +5,11 @@ import { chimeClose, chimeOpen, doorsMove, gong, bell, say, rideSound, outdoors 
 import { reduced } from './content.js';
 import { world3D, headerWorld, onPlatform } from './subway.js';
 
-const DOORS = { shrine: 'doors-right', home: 'doors-right', social: 'doors-right', art: 'doors-left', about: 'doors-left', contact: 'doors-left' };
+const DOORS = { home: 'doors-right', social: 'doors-right', art: 'doors-left', about: 'doors-left', contact: 'doors-left' };
 let firstRide = true;
 
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
-const order = stations.filter((s) => !s.hidden).map((s) => s.id);
+const order = stations.map((s) => s.id);
 const layer = () => document.getElementById('ride');
 
 let active = null; // the running timeline
@@ -111,7 +111,7 @@ function subwayRide3D(from, to, swap, reveal) {
   const { el, end } = begin(`
     <div class="ride-world"></div>
     <div class="ride-top">
-      <p class="ride-led"><span class="ride-led-a">${to.hidden ? 'Unscheduled stop' : 'Next station'}</span> <span class="ride-led-b">${to.name}</span></p>
+      <p class="ride-led"><span class="ride-led-a">Next station</span> <span class="ride-led-b">${to.name}</span></p>
       ${lineMap(from.id, to.id)}
     </div>`, 'ride--world');
   const top = el.querySelector('.ride-top');
@@ -177,7 +177,7 @@ function subwayRide(from, to, swap, reveal) {
     </div></div>
     <div class="ride-doors">${leafSVG('l')}${leafSVG('r')}</div>
     <div class="ride-top">
-      <p class="ride-led"><span class="ride-led-a">${to.hidden ? 'Unscheduled stop' : 'Next station'}</span> <span class="ride-led-b">${to.name}</span></p>
+      <p class="ride-led"><span class="ride-led-a">Next station</span> <span class="ride-led-b">${to.name}</span></p>
       ${lineMap(from.id, to.id)}
     </div>`, 'ride--subway');
 
