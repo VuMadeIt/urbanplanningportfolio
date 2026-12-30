@@ -54,16 +54,6 @@ export function chimeOpen() {
   if (real('chime-open', 0.75)) return;
   [587, 880].forEach((f, i) => tone(f, i * 0.14, 0.45, { partials: [1, 2.01], gain: 0.18 }));
 }
-/** Streetcar gong: ding ding */
-export function gong() {
-  if (!enabled || !ensure()) return;
-  [0, 0.32].forEach((s) => tone(1180, s, 0.9, { partials: [1, 2.76, 5.4], gain: 0.2 }));
-}
-/** Bike bell */
-export function bell() {
-  if (!enabled || !ensure()) return;
-  for (let i = 0; i < 6; i++) tone(2350 + (i % 2) * 90, i * 0.045, 0.35, { partials: [1, 2.4], gain: 0.08 });
-}
 /** Train rumble: filtered noise that swells and fades */
 export function rumble(duration = 3, peak = 0.35) {
   if (!enabled || !ensure()) return;
@@ -94,7 +84,6 @@ export function rumble(duration = 3, peak = 0.35) {
 const buffers = new Map();
 const decoded = new Map();
 const CLIPS = ['arriving-home', 'welcome', 'stand-clear', 'doors-left', 'doors-right', 'ride-bed', 'train-arrive', 'chime-open', 'chime-close', 'doors-thud',
-  ...['social', 'art', 'contact'].map((s) => `arriving-${s}`),
   ...['home', 'social', 'art', 'contact', 'projects', 'case-studies'].map((s) => `next-${s}`)];
 /** Fetch and decode ahead of time, without waking the speakers: browsers allow that before a click */
 let offline = null;
@@ -146,9 +135,7 @@ export function say(names, { queue = false, delay = 0 } = {}) {
 }
 
 /* ---------------- The station in 3D ----------------
-   train-arrive is a real Toronto Rocket pulling into Dundas (CC BY 3.0, Sky's Trains), cut so that it
-   stops 6.6 seconds in, exactly when the train on screen does. The chimes and door sounds are from
-   PascalHD's Line 1 recording (CC BY 4.0). */
+   The chimes and door sounds are from PascalHD's Line 1 recording (CC BY 4.0). */
 function real(name, gain = 1, { when = 0, pan = 0 } = {}) {
   const b = decoded.get(name);
   if (!b) { clip(name).then((x) => x && decoded.set(name, x)); return false; }
@@ -274,43 +261,3 @@ export function rideSound(duration = 2.5, level = 0.9) {
 
 /* Browsers keep sound asleep until the visitor touches the page: wake it on the first touch */
 ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { if (enabled) { ensure(); preloadAnnouncements(); } }, { once: true, passive: true }));
-
-/** Outdoors on the bike lane: birdsong, a little wind, the tick of a freewheel */
-export function outdoors(duration = 2.6) {
-  if (!enabled || !ensure()) return;
-  const t0 = ctx.currentTime;
-  // wind: soft filtered noise
-  const len = Math.floor(ctx.sampleRate * (duration + 0.5));
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const wind = ctx.createBufferSource(); wind.buffer = buf;
-  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.6;
-  const wg = ctx.createGain();
-  wg.gain.setValueAtTime(0.0001, t0); wg.gain.exponentialRampToValueAtTime(0.05, t0 + 0.5); wg.gain.exponentialRampToValueAtTime(0.0001, t0 + duration + 0.4);
-  wind.connect(bp).connect(wg).connect(master); wind.start(t0); wind.stop(t0 + duration + 0.5);
-  // birds: quick falling and rising chirps from two or three birds
-  const chirp = (at, f0, f1, len2, gain) => {
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + len2);
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, at + len2);
-    o.connect(g).connect(master); o.start(at); o.stop(at + len2 + 0.02);
-  };
-  for (let b = 0; b < 3; b++) {
-    let t = t0 + 0.2 + b * 0.55 + Math.random() * 0.3;
-    const base = 2600 + b * 700 + Math.random() * 400;
-    const n = 3 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n && t < t0 + duration; i++) {
-      chirp(t, base * 1.25, base * 0.8, 0.07, 0.05);
-      t += 0.1 + Math.random() * 0.08;
-    }
-  }
-  // freewheel ticks
-  for (let t = t0 + 1.4; t < t0 + duration; t += 0.045) {
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = 'square'; o.frequency.value = 5200;
-    g.gain.setValueAtTime(0.012, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
-    o.connect(g).connect(master); o.start(t); o.stop(t + 0.015);
-  }
-}

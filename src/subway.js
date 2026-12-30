@@ -1,5 +1,5 @@
 // The bridge between the page and the 3D stations. Everything here is optional: if WebGL 2 is missing
-// or anything fails to load, the page keeps its drawn tile walls, train and ride.
+// or anything fails to load, the page keeps the still pictures of the same stations.
 import { reduced } from './content.js';
 
 const html = document.documentElement;
@@ -46,7 +46,7 @@ export function giveUp() {
   onGiveUp.forEach((fn) => fn());
 }
 
-const heroOf = (id) => document.querySelector(`#${id} :is(.hero--subway, .hero--bike, .hero--street)`);
+const heroOf = (id) => document.querySelector(`#${id} .hero`);
 
 /** Show this station's header in 3D, or put the picture away if it has none */
 export function headerWorld(id) {
@@ -59,6 +59,6 @@ export function headerWorld(id) {
 }
 /** Is the 3D header of this station what the visitor is looking at right now? */
 export function onPlatform(id) {
-  const el = document.querySelector(`#${id} .hero--subway`);
+  const el = heroOf(id);
   return !!world && !!el && world.host === el && window.scrollY < innerHeight * 0.35;
 }

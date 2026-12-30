@@ -104,29 +104,6 @@ export function tileMaps() {
   return { normal: normalsFrom(height, W, H, 1.0), info: dataTexture(info, W, H) };
 }
 
-/** Glazed brick in running bond, each one fired and laid a little differently. */
-export function brickMaps() {
-  const W = 1024, H = 1024, cols = 8, rows = 16, tw = W / cols, th = H / rows, rnd = random(1921);
-  const height = new Float32Array(W * H), info = new Uint8Array(W * H * 4);
-  const bricks = Array.from({ length: cols * rows }, () => ({ tx: rnd() - 0.5, ty: rnd() - 0.5, tone: rnd() }));
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const r = Math.floor(y / th), sx = (x + (r % 2) * tw * 0.5) % W, b = bricks[r * cols + Math.floor(sx / tw)];
-    const u = (sx % tw) / tw, v = (y % th) / th, edge = Math.min(Math.min(u, 1 - u) * tw, Math.min(v, 1 - v) * th);
-    const grout = 1 - Math.min(1, Math.max(0, (edge - 2.6) / 1.6)), bevel = Math.min(1, Math.max(0, (edge - 3) / 5));
-    height[y * W + x] = (1 - (1 - bevel) ** 2) * 2.4 + (u - 0.5) * b.tx * 2 + (v - 0.5) * b.ty * 1.6 + rnd() * 0.12 - grout * 1.2;
-    const i = (y * W + x) * 4; info[i] = b.tone * 255; info[i + 1] = grout * 255; info[i + 2] = Math.floor(b.tone * 977) % 256; info[i + 3] = 255;
-  }
-  return { normal: normalsFrom(height, W, H, 1), info: dataTexture(info, W, H) };
-}
-
-/** Road surface: a light field of stones, to be tinted */
-export function grain(seed) {
-  return canvasTexture(512, 512, (x) => {
-    const rnd = random(seed); x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 9000; i++) { const k = 120 + rnd() * 135; x.fillStyle = `rgba(${k},${k},${k},.55)`; x.beginPath(); x.arc(rnd() * 512, rnd() * 512, 0.6 + rnd() * 1.9, 0, 7); x.fill(); }
-  }, { repeat: true });
-}
-
 /** The yellow warning strip: rows of flat-topped domes. */
 export function tactileNormal() {
   const N = 256, k = 4, height = new Float32Array(N * N);
@@ -153,7 +130,6 @@ export function panelNormal() {
 
 /** A station name as a mask: white where the glass is painted. Drawn to fill its own box. */
 export function nameMask(text) {
-  if (text.includes('\n')) return stackedMask(text.toUpperCase().split('\n'));
   const label = text.toUpperCase();
   const probe = document.createElement('canvas').getContext('2d');
   const size = 300, cap = size * 0.7, stem = size * 0.142, gap = -6;
@@ -180,22 +156,6 @@ export function nameMask(text) {
       } else x.fillText(p.t, at, base);
       at += p.w * k;
     }
-  }, { srgb: false });
-  t.aspect = W / H;
-  return t;
-}
-
-/** The same mask over two lines, for tall screens */
-function stackedMask(lines) {
-  const W = 1024, size = 300, cap = size * 0.7, gap = cap * 0.32;
-  const p = document.createElement('canvas').getContext('2d');
-  p.font = `600 ${size}px ${FONT}`; p.letterSpacing = '-6px';
-  const w = Math.max(...lines.map((l) => p.measureText(l).width)), k = (W - 16) / w;
-  const H = Math.round((cap * lines.length + gap * (lines.length - 1)) * k + 16);
-  const t = canvasTexture(W, H, (x) => {
-    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    x.font = `600 ${size * k}px ${FONT}`; x.letterSpacing = `${-6 * k}px`; x.fillStyle = '#fff'; x.textAlign = 'center';
-    lines.forEach((l, i) => x.fillText(l, W / 2, 8 + (cap * (i + 1) + gap * i) * k));
   }, { srgb: false });
   t.aspect = W / H;
   return t;
@@ -277,28 +237,5 @@ export function cabFace() {
     x.fillRect(36, 110, 130, 176); x.fillRect(186, 110, 140, 200); x.fillRect(346, 110, 130, 176);
     x.fillStyle = '#da251d'; x.font = `700 italic 52px ${FONT}`; x.fillText('TTC', 256, 420);
     x.fillStyle = '#0c0c0d'; x.fillRect(16, 372, 100, 62); x.fillRect(396, 372, 100, 62); x.fillRect(0, 470, 512, 42);
-  });
-}
-
-/** Car cards: the strip of ads above the windows is Liam's own work. */
-export async function carCards(sources) {
-  const imgs = await Promise.all(sources.map((s) => new Promise((ok) => {
-    const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = s;
-  })));
-  const grounds = ['#f4f0e6', '#ffc72c', '#da251d', '#0b4ea2'];
-  return canvasTexture(2048, 256, (x, W, H) => {
-    const n = 4, w = W / n;
-    for (let i = 0; i < n; i++) {
-      x.fillStyle = grounds[i]; x.fillRect(i * w, 0, w, H);
-      for (let j = 0; j < 2; j++) {
-        const im = imgs[(i * 2 + j) % imgs.length];
-        if (!im) continue;
-        const bw = w / 2 - 18, bh = H - 28;
-        const k = Math.max(bw / im.width, bh / im.height);
-        const sw = bw / k, sh = bh / k;
-        x.drawImage(im, (im.width - sw) / 2, (im.height - sh) * 0.35, sw, sh, i * w + 12 + j * (w / 2 - 6), 14, bw, bh);
-      }
-      x.fillStyle = '#4a4d50'; x.fillRect(i * w - 3, 0, 6, H);
-    }
   });
 }
