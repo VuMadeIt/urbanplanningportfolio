@@ -11,7 +11,7 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - `?nointro` skips the opening; `?flat` forces the site without 3D; `?lab` (or `/lab.html`) opens the test site; `#/social`, `#/case-studies`, `#/projects`, `#/art`, `#/about`, `#/contact` open a station directly
 
 ## Deploy
-- Live: https://urbanplanningportfolio.vercel.app (Vercel project `lucasmadeits-projects/urbanplanningportfolio`, linked in `.vercel/`)
+- Live: https://liamvu.vercel.app (Vercel project `lucasmadeits-projects/urbanplanningportfolio`, linked in `.vercel/`)
 - GitHub: https://github.com/VuMadeIt/urbanplanningportfolio (public). Vercel is NOT git-connected (the Vercel account has no
   access to the VuMadeIt GitHub account), so deploy by hand: `npx --yes vercel@65.0.0 deploy --prod --yes`
 - Live counts still update without a redeploy: `src/stats.js` reads `public/stats.json` from raw.githubusercontent.com and the
