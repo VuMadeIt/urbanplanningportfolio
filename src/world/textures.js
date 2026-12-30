@@ -1,15 +1,16 @@
 import * as THREE from 'three';
+import { picture, material } from './pictures.js';
 
 // Everything the 3D stations are made of. Photographed materials are CC0 (Poly Haven, ambientCG) in
 // public/world; tile, tactile and signs are generated here so they can take each station's colours.
 
 const FONT = '"Jost Variable", Jost, Futura, sans-serif';
-const loader = new THREE.TextureLoader();
 let aniso = 4;
 export function setAnisotropy(n) { aniso = n; }
 
 export function photo(name, { srgb = false, repeat = null } = {}) {
-  return loader.loadAsync(`/world/${name}.webp`).then((t) => {
+  return material(name).then((p) => {
+    const t = textureOf(p);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.anisotropy = aniso;
@@ -18,8 +19,15 @@ export function photo(name, { srgb = false, repeat = null } = {}) {
   });
 }
 
+function textureOf({ image: img, flipped }) {
+  const t = new THREE.Texture(img);
+  t.flipY = !flipped; // a bitmap is turned over as it is unpacked
+  t.needsUpdate = true;
+  return t;
+}
+
 export function image(src) {
-  return loader.loadAsync(src).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; });
+  return picture(src).then((p) => { const t = textureOf(p); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; });
 }
 
 export function canvasTexture(w, h, draw, { srgb = true, repeat = false } = {}) {
@@ -58,7 +66,7 @@ function normalsFrom(height, w, h, strength) {
       const l = height[y * w + ((x + w - 1) % w)], r = height[y * w + ((x + 1) % w)];
       const b = height[((y + h - 1) % h) * w + x], t = height[((y + 1) % h) * w + x];
       const nx = (l - r) * strength, ny = (b - t) * strength;
-      const k = 1 / Math.hypot(nx, ny, 1);
+      const k = 1 / Math.sqrt(nx * nx + ny * ny + 1);
       const i = (y * w + x) * 4;
       d[i] = (nx * k * 0.5 + 0.5) * 255;
       d[i + 1] = (ny * k * 0.5 + 0.5) * 255;

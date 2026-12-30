@@ -7,7 +7,8 @@
 .hero-view { position: relative; height: 66svh; min-height: 400px; background: #1a1917; overflow: hidden; }
 /* an upright tablet: a wide picture, not a tall one */
 @media (min-width: 761px) { .hero-view { max-height: 74vw; } }
-.platform { display: none; background: #1a1917; overflow: hidden; }
+/* the first paint already has the station in it, tiny and soft, until the real picture lands */
+.platform { display: none; background: #1a1917 url(data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAACwBACdASogABIAPsFOoEqnpCMhsAgA8BgJZwDImB5uuJi5WGI39QcGTQz4zX/wAPQM5kXZOiO9V/5IgsPNRzAsO5FtOlfFWKwpvD8tiJBrPSHLAPrn2vcuJC32LV6ptVc5Yb2nmrcWVcLckE+JdjtzoMC6p9UNAizc1XpsFQh0zJMs4rYvxGuMAAA=) 50% 100% / cover; overflow: hidden; }
 .is-intro .platform { display: block; position: fixed; inset: 0; z-index: 50; }
 .is-intro body { overflow: hidden; }
 .hero-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; border-radius: 0; background: none; }
@@ -23,8 +24,9 @@
 .hero-go { display: flex; gap: 10px; flex: none; }
 
 /* the opening */
-.intro-tools { position: absolute; z-index: 2; left: 50%; bottom: clamp(28px, 7svh, 72px); translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 16px; border-radius: calc(var(--r) * 2); background: var(--enamel); color: #fff; transition: opacity 300ms, transform 400ms var(--ease), visibility 0s 400ms; }
-.intro-tools.is-gone { opacity: 0; transform: translateY(16px); visibility: hidden; }
+.intro-tools { position: absolute; z-index: 2; inset-inline: 0; margin-inline: auto; bottom: clamp(28px, 7svh, 72px); width: max-content; max-width: calc(100% - 32px); padding: 16px; border-radius: calc(var(--r) * 2); background: var(--enamel); color: #fff; transition: opacity 300ms, transform 400ms var(--ease), visibility 0s 400ms; animation: tools-in 800ms cubic-bezier(.22, 1, .36, 1) 150ms backwards; }
+@keyframes tools-in { from { opacity: 0; transform: translateY(24px); } }
+.intro-tools.is-gone { animation: none; opacity: 0; transform: translateY(16px); visibility: hidden; }
 .intro-sign { display: flex; align-items: center; gap: 10px; padding: 0 4px 14px; font-size: 19px; }
 .intro-sign strong { font-weight: 600; margin-left: -4px; }
 .intro-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

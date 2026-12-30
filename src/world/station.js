@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TILE, tileMaps, tactileNormal, nameMask, softShadow, canvasTexture, drawPlatformSign, columnSign, image } from './textures.js';
+import { breathe } from './pictures.js';
 
 /**
  * An island platform, like Eglinton or Union: you stand between two tracks and read the name on the
@@ -105,6 +107,33 @@ function floorMaterial(tex) {
   return m;
 }
 
+/** Everything that never moves and shares a surface is drawn in one go: the same picture for a fraction of the work. */
+function weld(root, keep) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), sets = new Map(), gone = [];
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || keep.some((k) => { let p = o; while (p && p !== k) p = p.parent; return !!p; })) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const flat = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    const parts = list.length > 1 ? o.geometry.groups.map((g) => [list[g.materialIndex], g.start, g.count]) : [[list[0], 0, flat.attributes.position.count]];
+    for (const [mat, start, count] of parts) {
+      const g = new THREE.BufferGeometry();
+      for (const n of ['position', 'normal', 'uv']) { const a = flat.attributes[n], k = a.itemSize; g.setAttribute(n, new THREE.BufferAttribute(a.array.slice(start * k, (start + count) * k), k)); }
+      g.applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+      const id = `${mat.id}|${o.castShadow}${o.receiveShadow}${o.renderOrder}`;
+      if (!sets.has(id)) sets.set(id, { mat, o, geos: [] });
+      sets.get(id).geos.push(g);
+    }
+    gone.push(o);
+  });
+  gone.forEach((o) => o.removeFromParent());
+  for (const { mat, o, geos } of sets.values()) {
+    const m = new THREE.Mesh(mergeGeometries(geos), mat);
+    m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder;
+    root.add(m);
+  }
+}
+
 export async function makeStation(tex) {
   const group = new THREE.Group();
   const { half, wallZ, depth, ceil, bed } = HALL;
@@ -123,6 +152,7 @@ export async function makeStation(tex) {
 
   /* ---- walls ---- */
   const maps = tileMaps();
+  await breathe();
   const wallMat = wallMaterial(maps, tex);
   const wh = ceil - bed;
   const wallGeo = new THREE.PlaneGeometry(half * 2, wh);
@@ -132,7 +162,7 @@ export async function makeStation(tex) {
     // a row of tiles starts exactly where the trim band does
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + TILE.w / 2) / (TILE.w * TILE.cols), (p.getY(i) - HALL.trimLow) / (TILE.h * TILE.rows));
   }
-  mesh(wallGeo, wallMat, 0, 0, wallZ);
+  const front = mesh(wallGeo, wallMat, 0, 0, wallZ);
   const back = mesh(wallGeo.clone(), wallMat.clone(), 0, 0, HALL.nearTrackZ + 2.4);
   back.rotation.y = Math.PI;
   back.material.onBeforeCompile = wallMat.onBeforeCompile;
@@ -183,16 +213,20 @@ export async function makeStation(tex) {
     const g = new THREE.CylinderGeometry(r, r, half * 2, 8, 1); g.rotateZ(Math.PI / 2);
     mesh(g, pipe, 0, y, z);
   }
-  const tubes = [];
+  const tubes = []; // two kinds: the steady ones, and the tired one that flickers
   const tubeColor = new THREE.Color(1, 0.968, 0.905);
   const fixture = std({ color: 0xb9b9b4, roughness: 0.45, metalness: 0.2, emissive: 0x4a4740 });
   const tubeGeo = new THREE.CapsuleGeometry(0.026, 1.62, 4, 8); tubeGeo.rotateZ(Math.PI / 2);
+  const [steady, tired] = [false, true].map((flickers) => {
+    const m = new THREE.MeshBasicMaterial({ color: tubeColor.clone().multiplyScalar(9) });
+    tubes.push({ m, flickers });
+    return m;
+  });
   for (const z of [0.42, 5.4]) {
     for (let i = -8; i <= 8; i++) {
-      const m = new THREE.MeshBasicMaterial({ color: tubeColor.clone().multiplyScalar(9) });
+      const m = i === 2 && z < 1 ? tired : steady;
       for (const d of [-0.05, 0.05]) mesh(tubeGeo, m, i * 2.05 + 0.3, 2.985, z + d, { receive: false });
       mesh(new THREE.BoxGeometry(1.94, 0.055, 0.24), fixture, i * 2.05 + 0.3, 3.045, z, { receive: false });
-      tubes.push({ m, z, i });
     }
     for (let i = -8; i <= 8; i++) mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5), pipe, i * 2.05 - 0.6, 3.3, z);
   }
@@ -206,12 +240,11 @@ export async function makeStation(tex) {
 
   /* ---- columns ---- */
   const blob = softShadow();
-  const contact = (w, d, x, z, o = 0.75, into = group) => {
+  const blobMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: 0.75, depthWrite: false });
+  const contact = (w, d, x, z) => {
     const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
-    const m = mesh(g, new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: o, depthWrite: false }), x, 0.004, z, { receive: false });
+    const m = mesh(g, blobMat, x, 0.004, z, { receive: false });
     m.renderOrder = 1;
-    into.add(m);
-    return m;
   };
   const COLZ = 2.6;
   const colX = [-15.4, -11, -6.7, -2.28, 2.36, 6.8, 11.2, 15.6];
@@ -237,9 +270,10 @@ export async function makeStation(tex) {
 
   /* ---- posters ---- */
   const frameMat = std({ map: tex.steel, roughnessMap: tex.steelRough, metalness: 0.95, roughness: 0.7, color: 0xdededa, envMapIntensity: 2.4 });
+  const blank = canvasTexture(4, 4, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); }); // so the surface is ready before its picture is
   const posters = [0, 1, 2, 3, 4, 5].map(() => {
     const g = new THREE.Group();
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), std({ roughness: 0.14, color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.3, envMapIntensity: 0.8 }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), std({ map: blank, emissiveMap: blank, roughness: 0.14, color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.3, envMapIntensity: 0.8 }));
     art.position.z = 0.035;
     const bars = [0, 1, 2, 3].map(() => { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.07), frameMat); b.position.z = 0.035; g.add(b); return b; });
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blob, transparent: true, opacity: 0.5, depthWrite: false }));
@@ -255,10 +289,7 @@ export async function makeStation(tex) {
     const a = texture.image.width / texture.image.height;
     const h = Math.min(maxH, maxW / a), w = h * a, t = 0.055;
     art.scale.set(w, h, 1);
-    if (art.material.map !== texture) {
-      art.material.map = art.material.emissiveMap = texture;
-      art.material.needsUpdate = true;
-    }
+    art.material.map = art.material.emissiveMap = texture;
     bars[0].scale.set(w + 2 * t, t, 1); bars[0].position.y = h / 2 + t / 2;
     bars[1].scale.set(w + 2 * t, t, 1); bars[1].position.y = -h / 2 - t / 2;
     bars[2].scale.set(t, h, 1); bars[2].position.x = -w / 2 - t / 2;
@@ -277,6 +308,8 @@ export async function makeStation(tex) {
   for (const x of [-0.8, 0.8]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.1, 6), pipe); r.position.set(x, 0.05, 0); sign.add(r); }
   sign.position.set(0, ceil - 0.05, 1.15);
   group.add(sign);
+
+  weld(group, [front, back, floor, sign, ...posters]);
 
   /* ---- skins: one station, many liveries ---- */
   const names = new Map(), signs = new Map(), arts = new Map();
@@ -312,7 +345,7 @@ export async function makeStation(tex) {
   }
 
   return {
-    group, floor, floorMat, wallMat, tubes, rows, sign, signBox, contact,
+    group, floor, floorMat, wallMat, tubes, rows, sign,
     setSkin(s) {
       skin = s;
       const u = wallMat.userData.u;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { cabFace, panelNormal, trainDecals, image, velour, peelNormal, fleckFloor } from './textures.js';
+import { breathe } from './pictures.js';
 
 /**
  * A Toronto Rocket, in metres: stainless body, open gangways, four double doors a side, red seats, and a
@@ -9,6 +10,7 @@ import { cabFace, panelNormal, trainDecals, image, velour, peelNormal, fleckFloo
  * Local axes: x along the train, y = 0 at floor (platform) level, sides at z = +/- HALF.
  */
 export const CAR = { L: 23, pitch: 23.5, HALF: 1.52, doors: [-8.1, -2.7, 2.7, 8.1], doorW: 1.56, doorH: 1.98, sideTop: 2.22 };
+export const NOSE = CAR.pitch + CAR.L / 2 + 1.23; // how far the front of the train is from its middle
 const WINDOWS = [[-10.35, 1.0], [-5.4, 2.3], [0, 2.3], [5.4, 2.3], [10.35, 1.0]];
 const WIN = { y: 0.92, h: 0.95 };
 
@@ -222,6 +224,7 @@ export async function makeTrain(tex) {
   const cards = await image('/world/cards.webp');
   const decals = trainDecals();
   const dents = panelNormal();
+  await breathe();
   dents.repeat.set(0.16, 0.9);
   const std = (o) => new THREE.MeshStandardMaterial(o);
   // the inside is lit by its own strips: a little of each surface's colour is baked in as glow.
@@ -250,7 +253,10 @@ export async function makeTrain(tex) {
     m.customProgramCacheKey = () => shade + (o.defines ? 'f' : '');
     return m;
   };
-  const cloth = velour(), peel = peelNormal(), fleck = fleckFloor();
+  const cloth = velour();
+  await breathe();
+  const peel = peelNormal(), fleck = fleckFloor();
+  await breathe();
   const mats = {
     steel: std({ map: tex.steel, roughnessMap: tex.steelRough, normalMap: dents, normalScale: new THREE.Vector2(0.5, 0.16), color: new THREE.Color(1.85, 1.82, 1.74), metalness: 0.42, roughness: 0.5, envMapIntensity: 3 }),
     steelDark: std({ color: 0x85888b, metalness: 0.7, roughness: 0.42, envMapIntensity: 1.8 }),
@@ -271,7 +277,10 @@ export async function makeTrain(tex) {
     under: std({ color: 0x141414, roughness: 0.85, metalness: 0.3 }),
     wheel: std({ color: 0x55504a, metalness: 0.9, roughness: 0.4 }),
   };
-  const body = carBody().build(mats);
+  const kit = carBody();
+  await breathe();
+  const body = kit.build(mats);
+  await breathe();
   const doors = {};
   for (const side of [1, -1]) for (const half of [1, -1]) doors[`${side}${half}`] = leaves(side, half).build(mats);
 
@@ -289,15 +298,20 @@ export async function makeTrain(tex) {
     return car;
   };
 
+  await breathe();
+  // cars whose doors stay shut (the passing train, the cars next door): doors and body in one piece per surface
+  const shut = new THREE.Group();
+  for (const m of body.children) {
+    const same = Object.values(doors).flatMap((d) => d.children.filter((c) => c.material === m.material));
+    const one = m.clone();
+    if (same.length) one.geometry = mergeGeometries([m.geometry, ...same.map((c) => c.geometry)]);
+    shut.add(one);
+  }
   /** The car next door, seen through the open gangway */
-  const makeNeighbour = () => {
-    const car = new THREE.Group();
-    car.add(body.clone(), ...Object.values(doors).map((d) => d.clone()));
-    return car;
-  };
+  const makeNeighbour = () => shut.clone();
   // the arriving train: a cab car leading two more
   const train = new THREE.Group();
-  const cars = [1, 0, -1].map((i) => { const c = makeCar(); c.position.x = i * CAR.pitch; train.add(c); return c; });
+  for (const i of [1, 0, -1]) { const c = shut.clone(); c.position.x = i * CAR.pitch; train.add(c); }
   const n = nose();
   const face = cabFace();
   const faceMat = std({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: 0.12, roughness: 0.18, envMapIntensity: 1.4 });
@@ -320,9 +334,5 @@ export async function makeTrain(tex) {
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), red);
     l.position.set(-(CAR.pitch + CAR.L / 2 + 0.72), 2.2, s * 0.86); train.add(l);
   }
-  train.openDoors = (o) => cars.forEach((c) => c.openDoors(1, o));
-  train.noseX = CAR.pitch + CAR.L / 2 + 1.23;
-  train.tailX = -train.noseX;
-  train.cars = cars;
-  return { train, makeCar, makeNeighbour, mats };
+  return { train, makeCar, makeNeighbour };
 }

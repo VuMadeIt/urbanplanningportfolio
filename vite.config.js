@@ -29,8 +29,21 @@ const bake = () => ({
   },
 });
 
+// The 3D station's code is asked for with the page, not after the page's own script has run.
+const early = () => ({
+  name: 'early-station',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html, { bundle, path }) {
+      if (!path.endsWith('index.html')) return html;
+      const chunk = Object.values(bundle || {}).find((c) => c.isDynamicEntry && c.facadeModuleId?.endsWith('src/world/index.js'));
+      return chunk ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${chunk.fileName}` }, injectTo: 'head' }] : html;
+    },
+  },
+});
+
 export default defineConfig({
   define: { __STATS__: JSON.stringify(counts()) },
-  plugins: [bake(), lab()],
+  plugins: [bake(), early(), lab()],
   build: { chunkSizeWarningLimit: 900, rollupOptions: { input: { index: 'index.html', resume: 'resume.html' } } },
 });

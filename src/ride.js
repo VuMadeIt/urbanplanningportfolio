@@ -137,7 +137,7 @@ function subwayRide3D(from, to, swap, reveal) {
     .to(top, { yPercent: -100, duration: 0.4, ease: 'power2.in' }, '-=0.75');
   // start on a fresh frame, or the work of setting up would eat the first part of the ride
   const tl = active.pause();
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); }));
+  w.whole.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); })));
   return active;
 }
 

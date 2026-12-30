@@ -14,6 +14,7 @@ export function runIntro({ ready, onBoarded }) {
   const platform = document.getElementById('platform');
   const tools = platform.querySelector('.intro-tools');
   const skipBtn = platform.querySelector('.intro-skip');
+  const whole = ready.then(async (w) => { await w?.whole; return w; }); // the station opens first, its train follows
   let tl = null, done = false, chosen = false;
 
   const heard = prime(['ride-bed', 'welcome']);
@@ -48,10 +49,10 @@ export function runIntro({ ready, onBoarded }) {
     roomTone(true);
     tools.classList.add('is-gone');
     skipBtn.hidden = false; // whatever happens next, there is a way through
-    const w = await Promise.race([ready, new Promise((r) => setTimeout(r, PATIENCE, 'late'))]);
+    const w = await Promise.race([whole, new Promise((r) => setTimeout(r, PATIENCE, 'late'))]);
     if (done) return;
     if (w === 'late') giveUp();
-    if (w === 'late' || !w) { flat(); return; }
+    if (w === 'late' || !w || w.dead) { flat(); return; }
     await Promise.race([Promise.all([w.ready('home'), withSound && heard]), new Promise((r) => setTimeout(r, 1200))]);
     // waking the sound engine can hold the page for a moment: let that pass, so train and sound start together
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -69,7 +70,6 @@ export function runIntro({ ready, onBoarded }) {
   skipBtn.addEventListener('click', () => finish());
   const onKey = (e) => { if (e.key === 'Escape') finish(); };
   window.addEventListener('keydown', onKey);
-  gsap.from(tools, { y: 24, opacity: 0, duration: 0.8, delay: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
 
   return {
     skip: () => finish(),

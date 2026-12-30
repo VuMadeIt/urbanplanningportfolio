@@ -2,21 +2,23 @@
 // or anything fails to load, the page keeps the still pictures of the same stations.
 import gsap from 'gsap';
 import { reduced } from './content.js';
+import { startPictures } from './world/pictures.js';
 
 const html = document.documentElement;
 let world = null;
 let failed = false;
 
+let canvas = null, context = null; // the one this test opens is the one the station uses
 function supported() {
   if (/[?&]flat\b/.test(location.search)) return false;
   try {
-    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
+    canvas = document.createElement('canvas');
+    context = canvas.getContext('webgl2', { alpha: true, depth: true, stencil: false, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+    return !!context;
   } catch { return false; }
 }
 
-if (supported()) html.classList.add('has-world');
+if (supported()) { html.classList.add('has-world'); startPictures(); }
 else failed = true;
 
 export const world3D = {
@@ -26,7 +28,7 @@ export const world3D = {
 
 /** Resolves to the world, or null when this browser should have the flat version */
 export const worldReady = failed ? Promise.resolve(null) : import('./world/index.js')
-  .then((m) => m.createWorld({ still: reduced.matches }))
+  .then((m) => m.createWorld({ still: reduced.matches, canvas, context }))
   .then((w) => {
     if (failed) { w.dispose(); return null; } // it came too late: the flat station is already open
     world = w;

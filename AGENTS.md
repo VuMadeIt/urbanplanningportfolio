@@ -29,6 +29,11 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - `src/ride.js`: every trip between stations is by subway (doors, tunnel, doors)
 - `src/subway.js`: the only door between the page and the 3D. `giveUp()` closes it for good and the page uses still pictures
   (no WebGL 2, software rendering, failed download, lost graphics card). Any new 3D feature needs its flat twin
+- Loading order (keep it): `src/world/pictures.js` starts the station's pictures with the page; the station opens as soon as it alone is
+  ready; the train, car and tunnel are built behind it (`build()` / `world.whole` in `src/world/index.js`). Await `world.whole` before
+  showing any of them. Still parts of the station that share a surface are merged by `weld()`, so moving parts must be in its keep list
+- `vercel.json`: how long browsers keep files. A changed picture in `world/`, `media/` or `audio/` can take a day to reach a returning
+  visitor, so give it a new name if it matters
 - `src/world/`: one three.js scene in metres, one canvas that moves between opening, ride and headers. `index.js` camera and
   timelines, `station.js` platform and posters, `train.js` the train and its ad cards, `post.js`, `textures.js`
 - `src/parts.js`: reels, player, experience and conference lines. `src/content.js`: embeds, YouTube, credits. `src/audio.js`: sound

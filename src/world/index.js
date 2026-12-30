@@ -4,7 +4,8 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { stations } from '../data.js';
 import { photo, softDot, setAnisotropy } from './textures.js';
 import { makeStation, makeTunnel, HALL } from './station.js';
-import { makeTrain, CAR } from './train.js';
+import { makeTrain, CAR, NOSE } from './train.js';
+import { breathe } from './pictures.js';
 import { Camera35 } from './post.js';
 
 /**
@@ -21,11 +22,11 @@ const SHUTTER = 1 / 48; // a 180 degree shutter at 24 frames a second
 /* The opening: a train that does not stop here. One steady run through the station. Seconds and metres. */
 export const PASS = { v: 26, from: -58 }; // from: where the nose is when it starts
 const stopX = -CAR.doors[1]; // the second door of the middle car stops dead ahead of you
-export async function createWorld({ still = false } = {}) {
-  const canvas = document.createElement('canvas');
+
+export async function createWorld({ still = false, canvas = document.createElement('canvas'), context } = {}) {
   canvas.className = 'world';
   canvas.setAttribute('aria-hidden', 'true');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
   if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 needed');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const small = coarse || (navigator.hardwareConcurrency || 8) <= 4;
@@ -57,11 +58,10 @@ export async function createWorld({ still = false } = {}) {
   scene.fog = new THREE.FogExp2(0x15120e, 0.012);
   const camera = new THREE.PerspectiveCamera(42, 1.6, 0.05, 160);
   const st = await makeStation(tex);
-  const { train, makeCar, makeNeighbour } = await makeTrain(tex);
-  const tunnel = makeTunnel(tex);
-  const cabin = makeCar(); // the car you ride in
-  for (const s of [-1, 1]) { const n = makeNeighbour(); n.position.x = s * CAR.pitch; cabin.add(n); }
-  scene.add(st.group, train, tunnel, cabin);
+  // The station opens first. The train, the car you ride in and the tunnel are filled in behind it (see build).
+  const train = new THREE.Group(), cabin = new THREE.Group(), tunnel = makeTunnel(tex);
+  train.noseX = NOSE; train.tailX = -NOSE;
+  scene.add(st.group, train, cabin);
   train.position.set(-200, 0, HALL.trackZ);
   cabin.position.set(stopX, 0, HALL.nearTrackZ);
   cabin.visible = tunnel.visible = train.visible = false;
@@ -79,12 +79,15 @@ export async function createWorld({ still = false } = {}) {
   const lamp = new THREE.PointLight(0xffd59a, 0, 9, 1.6);
   scene.add(lamp);
   const dot = softDot();
-  const flares = [1, -1].map((s) => {
+  const flares = [], beams = [];
+  function lamps() { for (const s of [1, -1]) {
     const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: new THREE.Color(3.2, 2.8, 2.2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
     f.position.set(train.noseX + 0.05, 0.2, s * 0.98);
-    train.add(f);
-    return f;
-  });
+    train.add(f); flares.push(f);
+    const b = new THREE.Mesh(beamGeo, beamMat);
+    b.position.set(train.noseX, 0.2, s * 0.98); b.rotation.z = -0.01;
+    train.add(b); beams.push(b);
+  } }
   // haze in the beam
   const beamGeo = new THREE.CylinderGeometry(2.7, 0.16, 15, 28, 1, true);
   beamGeo.rotateZ(-Math.PI / 2); beamGeo.translate(7.5, 0, 0);
@@ -94,12 +97,6 @@ export async function createWorld({ still = false } = {}) {
     fragmentShader: `varying vec3 vP; varying float vF; uniform float uK, uT;
       float n(vec3 p) { return sin(p.x * 1.7 + uT) * sin(p.y * 2.9 - uT * .6) * sin(p.z * 2.3 + uT * .4) * .5 + .5; }
       void main() { float a = pow(clamp(1. - vP.x / 15., 0., 1.), 2.) * pow(clamp(vF, 0., 1.), 1.6) * (.55 + .45 * n(vP)); gl_FragColor = vec4(vec3(1., .9, .72) * a * uK, 1.); }`,
-  });
-  const beams = [1, -1].map((s) => {
-    const b = new THREE.Mesh(beamGeo, beamMat);
-    b.position.set(train.noseX, 0.2, s * 0.98); b.rotation.z = -0.01;
-    train.add(b);
-    return b;
   });
 
   /* ---- dust in the tube light ---- */
@@ -119,12 +116,16 @@ export async function createWorld({ still = false } = {}) {
   const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
   const cube = new THREE.CubeCamera(0.1, 60, cubeRT);
   let envRT = null;
+  // its first look at itself is in an unlit room, not in no room at all: then every surface is prepared once, not twice
+  cube.update(renderer, new THREE.Scene());
+  const unlit = pmrem.fromCubemap(cubeRT.texture).texture;
+  scene.environment = unlit;
   function photograph() {
     const vis = [train.visible, cabin.visible, tunnel.visible, dustPts.visible];
     train.visible = cabin.visible = tunnel.visible = dustPts.visible = false;
     const sx = st.group.position.x; st.group.position.x = 0;
     st.floorMat.userData.u.uShine.value = 0;
-    scene.environment = null;
+    scene.environment = unlit;
     cube.position.set(0.6, 1.5, 1.4);
     cube.update(renderer, scene);
     const next = pmrem.fromCubemap(cubeRT.texture);
@@ -293,7 +294,7 @@ export async function createWorld({ still = false } = {}) {
     const buzz = Math.sin(t * 1.3) * Math.sin(t * 0.37 + 2) > 0.62 && Math.sin(t * 41) * Math.sin(t * 23) > -0.1;
     S.flick += ((buzz ? 0.12 : 1) - S.flick) * Math.min(1, dt * 40);
     for (const u of st.tubes) {
-      const f = u.i === 2 && u.z < 1 ? S.flick : 1;
+      const f = u.flickers ? S.flick : 1;
       u.m.color.copy(st.tubeColor).multiplyScalar(9 * f * (1 - S.dim));
     }
     st.rows[0].intensity = 44 * (0.94 + 0.06 * S.flick) * (1 - S.dim * 0.8);
@@ -307,7 +308,7 @@ export async function createWorld({ still = false } = {}) {
       const D = S.D;
       st.group.position.x = S.rideS < D / 2 ? -S.rideS : D - S.rideS;
       tunnel.position.x = D / 2 - S.rideS;
-      cabin.openDoors(-1, S.cabinDoors);
+      cabin.openDoors?.(-1, S.cabinDoors);
       // the nearest lamp lights the car as it goes by
       const { n, lampAt } = tunnel.userData;
       let best = 1e9;
@@ -381,7 +382,7 @@ export async function createWorld({ still = false } = {}) {
   let calm = 1, woke = 0;
   const wake = () => { woke = performance.now(); };
   if (coarse) { window.addEventListener('touchstart', wake, { passive: true }); document.addEventListener('visibilitychange', wake); }
-  let last = 0, slow = 0, frames = 0, skipFrame = false;
+  let last = 0, slow = 0, frames = 0;
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
@@ -394,8 +395,8 @@ export async function createWorld({ still = false } = {}) {
       calm += ((now - woke < 9000 ? 1 : 0) - calm) * 0.05;
       if (calm < 0.02) { last = 0; return; }
     }
-    // a header at rest only needs a gentle 30 frames a second
-    if (!busy) { skipFrame = !skipFrame; if (skipFrame) return; }
+    // a header at rest only needs a gentle 30 frames a second, and a moving train 60, however fast the screen is
+    if (last && now - last < (busy ? 10 : 26)) return;
     const raw = last ? (now - last) / 1000 : 1 / 60;
     last = now;
     let dt = Math.min(raw, 0.1) * (busy ? 1 : calm), m;
@@ -427,6 +428,9 @@ export async function createWorld({ still = false } = {}) {
 
   const api = {
     canvas,
+    get dead() { return dead; },
+    /** Resolves when the train and the car are ready to be seen */
+    get whole() { return build(); },
     get host() { return host; },
     /** Put the picture in this element. The same canvas, so nothing reloads or flashes. */
     mount(el, id) {
@@ -513,27 +517,70 @@ export async function createWorld({ still = false } = {}) {
     },
   };
 
-  /* ---- warm up: compile every material and send every shape and picture to the card before the show,
-     so nothing stutters the first time the train or the tunnel comes into view ---- */
+  /* ---- warm up: compile every material and send every shape and picture to the card before it is shown.
+     The station first, so it can open; then, while you look at it, the train, the car and the tunnel. ---- */
+  async function compile(root) {
+    const seen = new Set(), one = [], done = [];
+    root.traverse((o) => { if (o.material && !seen.has(o.material)) { seen.add(o.material); one.push(o); } });
+    for (const o of one) { // one surface at a time, so the page can answer in between
+      if (dead) return;
+      renderer.setRenderTarget(lens.scene); // prepared for the camera's own picture, not for the page
+      done.push(renderer.compileAsync(o, camera, scene));
+      renderer.setRenderTarget(null);
+      await breathe();
+    }
+    await Promise.all(done);
+  }
+  let whole = null;
+  function build() {
+    whole ||= (async () => {
+      const made = await makeTrain(tex);
+      if (dead) return;
+      const car = made.makeCar();
+      for (const s of [-1, 1]) { const n = made.makeNeighbour(); n.position.x = s * CAR.pitch; car.add(n); }
+      // prepared off stage: nothing joins the scene until it can be drawn without a pause
+      const wings = new THREE.Group();
+      wings.add(made.train, car, tunnel);
+      lamps();
+      const extra = [...flares, ...beams];
+      wings.add(...extra);
+      await compile(wings);
+      const pictures = new Set();
+      wings.traverse((o) => { for (const m of [o.material].flat()) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m?.[k]) pictures.add(m[k]); });
+      for (const t of pictures) { if (dead) return; renderer.initTexture(t); await breathe(); }
+      if (dead) return;
+      // one tiny picture of it all sends every shape over
+      const speck = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), culled = [];
+      const shown = [train.visible, cabin.visible, tunnel.visible], auto = renderer.shadowMap.autoUpdate;
+      train.add(...made.train.children, ...extra);
+      cabin.add(car); cabin.openDoors = car.openDoors;
+      scene.add(tunnel);
+      for (const g of [train, cabin, tunnel]) g.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+      train.visible = cabin.visible = tunnel.visible = true;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(speck);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      speck.dispose();
+      culled.forEach((o) => { o.frustumCulled = true; });
+      [train.visible, cabin.visible, tunnel.visible] = shown;
+      renderer.shadowMap.autoUpdate = auto;
+      quiet(next);
+    })().catch((e) => { if (!dead) { console.warn('The train could not be built, using the flat rides.', e); api.lost?.(); } });
+    return whole;
+  }
+
   dress('home');
   Object.assign(base, pose(1.6));
   renderer.setSize(96, 60, false); lens.setSize(96, 60); mirrorRT.setSize(48, 30);
-  train.visible = cabin.visible = tunnel.visible = true;
-  train.position.x = stopX;
-  renderer.setRenderTarget(lens.scene);
-  await renderer.compileAsync(scene, camera);           // without reflections, for the self-portrait
+  camera.position.copy(base.p); camera.lookAt(base.look); camera.updateMatrixWorld();
+  await compile(scene);
   photograph(); needEnv = false;
-  train.visible = cabin.visible = tunnel.visible = true;
-  renderer.setRenderTarget(lens.scene);
-  await renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(null);
   const culled = [];
   scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
-  camera.position.copy(base.p); camera.lookAt(base.look); camera.updateMatrixWorld();
   mirror();
   lens.shoot(scene, camera, { shift: 0.1, train: [-40, 40] });
   culled.forEach((o) => { o.frustumCulled = true; });
-  train.visible = cabin.visible = tunnel.visible = false;
   W = H = 0; refit = true;
   // the other stations' names and posters follow when the page is quiet
   const quiet = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
@@ -546,6 +593,7 @@ export async function createWorld({ still = false } = {}) {
       one();
     });
   };
-  setTimeout(next, 1500);
+  if (!still) setTimeout(build, 120); // with reduced motion there are no rides, so no train
+  else setTimeout(next, 1500);
   return api;
 }
