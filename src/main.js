@@ -3,27 +3,35 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { stations } from './data.js';
 import { runIntro } from './intro.js';
-import { worldReady, headerWorld, whenFlat } from './subway.js';
+import { runIntro3D } from './intro3d.js';
+import { world3D, worldReady, headerWorld, whenFlat } from './subway.js';
 import { ride, isRiding, skipRide, ridingTo } from './ride.js';
-import { sound } from './audio.js';
+import { sound, choir } from './audio.js';
 import { startLiveStats } from './stats.js';
+import { enableHireScreen } from './hire.js';
 import {
-  reduced, fillTracks, enableDrag, enableVideos, stopVideos, watchReveals, revealVisible, watchCounts, renderCredits,
+  reduced, fitNames, drawStreets, splitRoadNames, fillTracks, enableDrag, enableVideos, stopVideos,
+  watchVideos, watchReveals, revealVisible, watchCounts, buildSeams, renderCredits,
 } from './content.js';
-import { renderReels, enablePlayer, closePlayer, enableLineMaps, sizeLines, keepFocusedInView } from './parts.js';
+import {
+  renderSigns, renderColumns, glassFor, refreshGlass, dropGlass, renderReels, enablePlayer, closePlayer,
+  enablePaint, enableLineMaps, sizeLines, renderNextMaps, enableJumps, keepFocusedInView, renderShrine,
+} from './art.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const html = document.documentElement;
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
 const bar = document.getElementById('bar');
-const homeHero = document.getElementById('hero-home');
+const car = document.getElementById('car');
 const announcer = document.getElementById('announcer');
+const heroInk = { home: '#ffffff', social: '#ffffff', 'case-studies': '#ffffff', projects: '#f4f4f1', shrine: '#e9c46a', art: '#ffffff', about: '#ffffff', contact: '#ffffff' };
 
 let current = 'home';
 let lenis = null;
 let intro = null;
 let rides = 0;
+const heroTimelines = new Map();
 
 // About now lives on the home page: old #/about links still land there
 const ALIASES = { about: 'home' };
@@ -39,14 +47,23 @@ const hashIsValid = () => {
 };
 
 /* ---------------- Boot ---------------- */
+drawStreets();
+splitRoadNames();
+renderSigns();
+renderColumns();
+renderShrine();
 renderReels();
+renderNextMaps();
 fillTracks();
+enablePaint();
 enableDrag();
 enableVideos();
 renderCredits();
 watchReveals();
 watchCounts();
+watchVideos();
 startLiveStats();
+enableHireScreen();
 
 if (!reduced.matches) {
   lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
@@ -60,7 +77,7 @@ keepFocusedInView();
 /* ---------------- Stations ---------------- */
 function setStation(id) {
   const prev = document.querySelector('.station.is-current');
-  if (prev && prev.id !== id) stopVideos(prev);
+  if (prev && prev.id !== id) { dropGlass(prev); stopVideos(prev); }
   prev?.classList.remove('is-current');
   const el = document.getElementById(id);
   el.classList.add('is-current');
@@ -68,31 +85,78 @@ function setStation(id) {
   current = id;
   document.title = id === 'home' ? 'Liam Vu · The Urban Planning Influencer' : `${byId[id].name} · Liam Vu`;
   document.querySelectorAll('[data-ride]').forEach((a) => {
-    if (a.dataset.ride === id && a.closest('.linemap, .stops-sheet')) a.setAttribute('aria-current', 'page');
+    if (a.dataset.ride === id && (a.closest('.linemap') || a.closest('.stops-sheet'))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   window.scrollTo(0, 0);
   lenis?.scrollTo(0, { immediate: true, force: true });
+  paintBar();
   return el;
 }
 
-function arrive(id) {
+function arrive(id, { assemble = false } = {}) {
   const el = document.getElementById(id);
-  if (!isRiding() && !intro) headerWorld(id);
-  requestAnimationFrame(() => { sizeLines(el); ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); });
+  fitNames(el);
+  if (world3D.on) { if (!isRiding() && !intro) headerWorld(id); }
+  else glassFor(el, { assemble });
+  requestAnimationFrame(() => { ScrollTrigger.refresh(); lenis?.resize(); sizeLines(el); revealVisible(); });
   announcer.textContent = id === 'home' ? 'Liam Vu station' : `Arriving at ${byId[id].name}`;
 }
 
-/* You are on the platform, and the page rises to meet you */
-let rising = null;
+/* Finish any entrance still running so nothing is ever left half-faded */
+function settleEntrances() {
+  heroTimelines.forEach((tl) => tl.progress(1).kill());
+  heroTimelines.clear();
+}
+
+/* Hero entrances: each kind of stop arrives its own way */
 function revealHero(id) {
   const el = document.getElementById(id);
+  const name = el.querySelector('.station-name');
   if (!reduced.matches) {
-    rising?.progress(1).kill();
-    rising = gsap.from(el.querySelector('.hero-foot'), { yPercent: 100, duration: 0.9, ease: 'expo.out', clearProps: 'transform' });
+    settleEntrances();
+    const tl = gsap.timeline({ onComplete: () => heroTimelines.delete(id) });
+    if (el.querySelector('.hero--subway')) {
+      tl.fromTo(el.querySelectorAll('.floor > *, .wall-sign'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.1);
+    } else if (el.querySelector('.hero--street')) {
+      tl.from(name, { yPercent: 30, opacity: 0, duration: 1, ease: 'expo.out' })
+        .from(el.querySelector('.street-skyline'), { yPercent: 14, duration: 1.2, ease: 'expo.out' }, 0)
+        .from(el.querySelector('.street-stop'), { yPercent: 8, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.15)
+        .fromTo(el.querySelectorAll('.street-foot > *'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.25);
+    } else if (el.querySelector('.hero--bike')) {
+      tl.from(name.querySelectorAll('.rl'), { x: '-12vw', opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out' })
+        .from(el.querySelector('.lane-stencil'), { x: -40, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.1)
+        .from(el.querySelector('.lane-arrow'), { x: 40, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.2)
+        .fromTo(el.querySelectorAll('.lane-foot > *'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.25);
+    } else if (el.querySelector('.hero--shrine')) {
+      // you step off the train; the square is dark; then the light comes down on her
+      tl.set(el.querySelector('.hero--shrine'), { '--lit': 0 })
+        .from(el.querySelector('.monument'), { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out' }, 0)
+        .from(el.querySelector('.shrine-hall'), { opacity: 0, duration: 1.4, ease: 'power2.out' }, 0)
+        .fromTo(el.querySelector('.shrine-beam'), { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 1.1, ease: 'expo.out' }, 0.9)
+        .to(el.querySelector('.hero--shrine'), { '--lit': 1, duration: 1.6, ease: 'power2.out' }, 1.0)
+        .fromTo(el.querySelector('.shrine-glow'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.8, ease: 'expo.out' }, 1.1)
+        .call(() => choir(), null, 0.95)
+        .from(el.querySelectorAll('.shrine-copy > *'), { y: 24, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, 1.5);
+    }
+    heroTimelines.set(id, tl);
   }
-  el.querySelector('.hero-name').focus({ preventScroll: true });
+  (name || document.querySelector('.greet'))?.focus?.({ preventScroll: true });
 }
+
+function greet() {
+  revealHero('home');
+}
+
+/* ---------------- The bar: clear over the hero's top, solid once you scroll ---------------- */
+function paintBar() {
+  const scrolled = (lenis ? lenis.scroll : window.scrollY) > 8;
+  const solid = scrolled;
+  bar.classList.toggle('is-solid', solid);
+  bar.style.setProperty('--bar-ink', solid ? '' : heroInk[current]);
+}
+if (lenis) lenis.on('scroll', paintBar);
+window.addEventListener('scroll', paintBar, { passive: true });
 
 /* A safety net: whatever is on screen when scrolling stops is shown, even if an observer missed it */
 let settleT;
@@ -109,6 +173,7 @@ function go(id, { push = true, express = false } = {}) {
   }
   closeSheet();
   closePlayer({ silent: true });
+  settleEntrances();
   if (id === current) {
     lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
     return;
@@ -129,7 +194,8 @@ document.addEventListener('click', (e) => {
   if (skip) {
     e.preventDefault();
     if (intro) intro.skip();
-    document.querySelector('.station.is-current .hero-name')?.focus();
+    const target = document.querySelector('.station.is-current .station-name') || document.querySelector('.greet');
+    target?.focus();
     return;
   }
   const a = e.target.closest('a[data-ride]');
@@ -179,7 +245,7 @@ window.addEventListener('keydown', (e) => {
 const soundBtn = document.querySelector('[data-sound]');
 const paintSound = () => {
   soundBtn.setAttribute('aria-pressed', String(sound.on));
-  soundBtn.title = sound.on ? 'Sound on' : 'Sound off';
+  soundBtn.querySelector('.sound-label').textContent = sound.on ? 'Sound on' : 'Sound off';
 };
 soundBtn.addEventListener('click', () => { sound.set(!sound.on); paintSound(); });
 window.addEventListener('soundchange', paintSound);
@@ -190,45 +256,110 @@ let rz;
 window.addEventListener('resize', () => {
   clearTimeout(rz);
   rz = setTimeout(() => {
-    sizeLines(document.getElementById(current));
+    const el = document.getElementById(current);
+    fitNames(el);
+    refreshGlass(el);
+    sizeLines(el);
+    const platform = document.getElementById('platform');
+    if (platform) { fitNames(platform); refreshGlass(platform); }
   }, 120);
 });
 
 /* ---------------- Start ---------------- */
 if (!hashIsValid()) history.replaceState(null, '', '#/');
 const start = idFromHash();
-document.fonts?.ready.then(() => { sizeLines(document.getElementById(current)); ScrollTrigger.refresh(); });
+document.fonts?.ready.then(() => {
+  const el = document.getElementById(current);
+  fitNames(el);
+  refreshGlass(el);
+  sizeLines(el);
+  const platform = document.getElementById('platform');
+  if (platform) { fitNames(platform); refreshGlass(platform); }
+});
+buildSeams();
 enableLineMaps();
+enableJumps(() => lenis);
 
-/* The opening ride. Nothing behind it can be reached until you step off */
-function opening() {
-  const rest = [bar, document.getElementById('home').querySelectorAll('.hero, .sec, .next-stop')].flatMap((x) => (x instanceof NodeList ? [...x] : [x]));
-  rest.forEach((el) => { el.inert = true; });
-  setStation('home');
+function flatIntro() {
+  const platform = document.getElementById('platform');
+  bar.inert = true;
+  car.inert = true;
+  fitNames(platform);
+  const [wallGlass] = glassFor(platform, { assemble: true });
+  arrive('home');
   lenis?.stop();
   intro = runIntro({
-    ready: worldReady,
-    hero: homeHero,
-    onBoarded: ({ rolling }) => {
+    glass: wallGlass,
+    onBoarded: () => {
       intro = null;
       lenis?.start();
-      rest.forEach((el) => { el.inert = false; });
-      if (current === 'home') { if (!rolling) headerWorld('home'); revealHero('home'); }
-      document.getElementById('platform')?.remove();
-      requestAnimationFrame(() => { sizeLines(document.getElementById(current)); ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); });
+      bar.inert = false;
+      car.inert = false;
+      dropGlass(platform);
+      platform.remove();
+      if (current === 'home') { arrive('home'); greet(); }
+      paintBar();
     },
+    onSkip: () => document.querySelector('.greet')?.focus({ preventScroll: true }),
   });
 }
-whenFlat(() => intro?.toFlat());
 
-if (html.classList.contains('is-intro') && start === 'home') opening();
-else {
+function worldIntro() {
+  bar.inert = true;
+  car.inert = true;
+  const hero = document.querySelector('#home .hero--subway');
+  arrive('home');
+  lenis?.stop();
+  intro = runIntro3D({
+    ready: worldReady,
+    hero,
+    onBoarded: ({ rolling = false } = {}) => {
+      intro = null;
+      lenis?.start();
+      bar.inert = false;
+      car.inert = false;
+      document.getElementById('platform')?.remove();
+      if (current === 'home') {
+        if (!rolling) arrive('home');
+        requestAnimationFrame(() => { ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); });
+        greet();
+      }
+      paintBar();
+    },
+    onSkip: () => document.querySelector('.greet')?.focus({ preventScroll: true }),
+  });
+}
+
+// If the 3D station cannot run, everything falls back to the drawn one, wherever the visitor is
+whenFlat(() => {
+  if (intro?.cancel) {
+    const pressed = intro.cancel();
+    if (pressed === null) return;
+    intro = null;
+    flatIntro();
+    if (pressed >= 0) document.querySelectorAll('#platform .tile-btn')[pressed].click(); // they have boarded once already
+    return;
+  }
+  const el = document.getElementById(current);
+  fitNames(el);
+  glassFor(el);
+});
+
+if (html.classList.contains('is-intro') && start === 'home') {
+  if (world3D.on) worldIntro(); else flatIntro();
+} else {
   html.classList.remove('is-intro');
   document.getElementById('platform')?.remove();
   setStation(start);
-  arrive(start);
+  arrive(start, { assemble: true });
+  revealHero(start);
   worldReady.then((w) => { if (w && !isRiding()) headerWorld(current); });
 }
 
-/* The test site: the same page with a panel of things to try (see lab.js) */
-if (html.hasAttribute('data-lab') || /[?&]lab\b/.test(location.search)) import('./lab.js').then((m) => m.openLab({ refresh: () => { sizeLines(); ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); } }));
+/* ---------------- Secret door: type "olivia" anywhere ---------------- */
+let typed = '';
+window.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input, textarea')) return;
+  typed = (typed + (e.key || '')).toLowerCase().slice(-6);
+  if (typed === 'olivia') { typed = ''; go('shrine'); }
+});

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { panelNormal, trainDecals, image } from './textures.js';
+import { cabFace, panelNormal, trainDecals, carCards } from './textures.js';
 
 /**
- * The inside of a Toronto Rocket, in metres: open gangways, four double doors a side, red seats, and
- * a row of car cards above the windows.
+ * A Toronto Rocket, in metres: stainless body, open gangways, four double doors a side, red seats.
+ * The same car is the train you watch arrive and the car you ride in.
  * Local axes: x along the train, y = 0 at floor (platform) level, sides at z = +/- HALF.
  */
 export const CAR = { L: 23, pitch: 23.5, HALF: 1.52, doors: [-8.1, -2.7, 2.7, 8.1], doorW: 1.56, doorH: 1.98, sideTop: 2.22 };
@@ -107,19 +107,15 @@ function carBody() {
     for (const x of [-3.8, 6.98]) k.card('decal', 0.17, 0.17, x, 1.5, out, ry, [0.781, 0.469, 0.906, 0.719]);
 
     // inside: cards of Liam's work, light strip, seats, poles, glass by the doors
-    // Each card is one cell of cards.webp (two columns, four rows), at its own 3.2 : 1 shape: never stretched.
-    for (let i = 0; i < 18; i++) {
-      const n = (i * 3 + (side > 0 ? 0 : 5)) % 8, c = n % 2, r = Math.floor(n / 2);
-      k.card('cards', 1.152, 0.36, -10.37 + i * 1.22, 2.12, z - side * 0.3, side > 0 ? Math.PI : 0, [c / 2, 1 - (r + 1) / 4, (c + 1) / 2, 1 - r / 4], 0.55);
-    }
-    k.box('cream', L, 0.4, 0.02, 0, 2.13, z - side * 0.275, -side * 0.55);
+    k.card('cards', 11, 0.36, -5.6, 2.12, z - side * 0.3, side > 0 ? Math.PI : 0, [0, 0, 1, 1], side > 0 ? -0.55 : 0.55);
+    k.card('cards', 11, 0.36, 5.6, 2.12, z - side * 0.3, side > 0 ? Math.PI : 0, [0, 0, 1, 1], side > 0 ? -0.55 : 0.55);
     k.box('strip', L - 0.6, 0.05, 0.24, 0, 2.31, side * 0.86);
     for (const [x, w] of WINDOWS) {
       if (w < 2) continue;
       for (let i = 0; i < 4; i++) {
         const sx = x - w / 2 + 0.29 + i * 0.575;
-        k.box('seat', 0.565, 0.07, 0.42, sx, 0.46, z - side * 0.42);
-        k.box('seat', 0.565, 0.48, 0.05, sx, 0.72, z - side * 0.2, side * 0.12);
+        k.box('seat', 0.52, 0.07, 0.42, sx, 0.46, z - side * 0.42);
+        k.box('seat', 0.52, 0.48, 0.05, sx, 0.72, z - side * 0.2, side * 0.12);
       }
       k.box('cream', w, 0.4, 0.3, x, 0.2, z - side * 0.36);
       for (const e of [-1, 1]) {
@@ -178,8 +174,27 @@ function leaves(side, half) {
   return k;
 }
 
+function nose() {
+  const { HALF } = CAR;
+  const D = 1.25, y0 = -0.5, y1 = 2.72;
+  const g = new THREE.BoxGeometry(D, y1 - y0, HALF * 2, 10, 14, 14);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const t = (p.getX(i) + D / 2) / D;
+    const v = (p.getY(i) + (y1 - y0) / 2) / (y1 - y0);
+    const b = (p.getZ(i) / HALF);
+    p.setZ(i, p.getZ(i) * (1 - 0.13 * t * t) * (1 - 0.2 * Math.max(0, v - 0.75) * 4 * 0.5));
+    // raked windshield, bowed from side to side
+    p.setX(i, p.getX(i) - t * (0.5 * Math.max(0, v - 0.35) ** 1.5 + 0.34 * b * b));
+    if (v > 0.8) p.setY(i, p.getY(i) - 0.5 * (v - 0.8) * (t * 0.8 + b * b * 0.8));
+  }
+  g.computeVertexNormals();
+  return { geo: g, x: CAR.L / 2 + D / 2 - 0.02, y: (y0 + y1) / 2 };
+}
+
 export async function makeTrain(tex) {
-  const cards = await image('/world/cards.webp');
+  const cards = await carCards(['/media/art-sneaky-dees.jpg', '/media/art-reference-library.jpg', '/media/art-yzd-experience-centre.jpg',
+    '/media/art-duncan-portrait.jpg', '/media/reels/Db52C25Sbgu.jpg', '/media/reels/DYXmxBVxKOs.jpg', '/media/podcast-plannerama.jpg', '/media/art-action-live-painting.jpg']);
   const decals = trainDecals();
   const dents = panelNormal();
   dents.repeat.set(0.16, 0.9);
@@ -192,14 +207,14 @@ export async function makeTrain(tex) {
     rubber: std({ color: 0x0d0e0f, roughness: 0.7 }),
     glass: std({ color: 0x0b1013, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.1, envMapIntensity: 1.6 }),
     glassPane: std({ color: 0xbfe0d4, transparent: true, opacity: 0.22, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }),
-    cream: lit(0xd2d0c8, 0.12),
-    ceiling: lit(0xcfcec8, 0.1),
-    strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.36) }),
+    cream: lit(0xd8d4c8, 0.2),
+    ceiling: lit(0xcfcec8, 0.16),
+    strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 2.36, 2.1) }),
     seat: lit(0xa8141c, 0.3, { roughness: 0.5 }),
     red: lit(0xb0161c, 0.3, { roughness: 0.35 }),
     chrome: std({ color: 0xd6d8da, metalness: 1, roughness: 0.24, emissive: 0x3a3a38 }),
     rubberFloor: lit(0x74757a, 0.22, { roughness: 0.5 }),
-    cards: std({ map: cards, emissiveMap: cards, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.75, envMapIntensity: 0.3 }),
+    cards: std({ map: cards, emissiveMap: cards, emissive: 0xffffff, emissiveIntensity: 0.34, roughness: 0.4 }),
     decal: std({ map: decals, emissiveMap: decals, emissive: 0xffffff, emissiveIntensity: 0.32, transparent: true, alphaTest: 0.3, roughness: 0.5 }),
     under: std({ color: 0x141414, roughness: 0.85, metalness: 0.3 }),
     wheel: std({ color: 0x55504a, metalness: 0.9, roughness: 0.4 }),
@@ -222,11 +237,34 @@ export async function makeTrain(tex) {
     return car;
   };
 
-  /** The car next door, seen through the open gangway */
-  const makeNeighbour = () => {
-    const car = new THREE.Group();
-    car.add(body.clone(), ...Object.values(doors).map((d) => d.clone()));
-    return car;
-  };
-  return { makeCar, makeNeighbour, mats };
+  // the arriving train: a cab car leading two more
+  const train = new THREE.Group();
+  const cars = [1, 0, -1].map((i) => { const c = makeCar(); c.position.x = i * CAR.pitch; train.add(c); return c; });
+  const n = nose();
+  const face = cabFace();
+  const faceMat = std({ map: face, emissiveMap: face, emissive: 0xffffff, emissiveIntensity: 0.12, roughness: 0.18, envMapIntensity: 1.4 });
+  const mask = std({ color: 0x0b0c0d, roughness: 0.32 });
+  const cap = new THREE.Mesh(n.geo, [faceMat, mats.under, mask, mats.under, mats.steel, mats.steel]);
+  cap.castShadow = true;
+  cap.position.set(CAR.pitch + n.x, n.y, 0);
+  train.add(cap);
+  const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(26, 24, 20) });
+  const lamps = [];
+  for (const s of [1, -1]) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 8), lampMat);
+    l.position.set(CAR.pitch + CAR.L / 2 + 0.98, 0.2, s * 0.98);
+    train.add(l); lamps.push(l);
+  }
+  // the same cab closes the far end, showing red
+  const tail = cap.clone(); tail.rotation.y = Math.PI; tail.position.x = -cap.position.x; train.add(tail);
+  const red = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 0.35, 0.2) });
+  for (const s of [1, -1]) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), red);
+    l.position.set(-(CAR.pitch + CAR.L / 2 + 0.72), 2.2, s * 0.86); train.add(l);
+  }
+  train.openDoors = (o) => cars.forEach((c) => c.openDoors(1, o));
+  train.noseX = CAR.pitch + CAR.L / 2 + 1.23;
+  train.tailX = -train.noseX;
+  train.cars = cars;
+  return { train, makeCar, mats };
 }

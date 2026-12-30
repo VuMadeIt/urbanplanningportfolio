@@ -7,34 +7,42 @@ const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(positi
 /**
  * The camera: HDR scene, shutter blur on whatever is really moving, bloom, film response.
  * The blur is physical. Each pixel is put back in the world from its depth, moved as far as the
- * world outside the train window travels while the shutter is open, and averaged.
+ * train (or the world outside the train window) travels while the shutter is open, and averaged.
  */
 export class Camera35 {
   constructor(renderer, { samples = 4, taps = 14 } = {}) {
     this.renderer = renderer;
     this.scene = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
     this.blurred = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.1, 0.4, 1.4);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.55, 1.25);
     this.blur = new FullScreenQuad(new THREE.ShaderMaterial({
       vertexShader: VERT,
       uniforms: {
         tColor: { value: null }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uVP: { value: new THREE.Matrix4() },
-        uEye: { value: new THREE.Vector3() }, uShift: { value: 0 }, uRide: { value: 0 }, uSeed: { value: 0 },
+        uEye: { value: new THREE.Vector3() }, uShift: { value: 0 }, uRide: { value: 0 }, uTrain: { value: new THREE.Vector2() }, uSeed: { value: 0 },
       },
       fragmentShader: `
         #define TAPS ${taps}
         varying vec2 vUv; uniform sampler2D tColor, tDepth; uniform mat4 uInv, uVP; uniform vec3 uEye;
-        uniform float uShift, uRide, uSeed;
+        uniform float uShift, uRide, uSeed; uniform vec2 uTrain;
         vec3 worldAt(vec2 uv, float d) { vec4 p = uInv * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
-        // what moves: everything beyond the doors of the car you are in
-        float moving(vec3 p) { return step(p.z, 7.12); }
+        // what moves: the train on the far track, or everything beyond the doors of the car you are in
+        float moving(vec3 p) {
+          if (uRide > .5) return step(p.z, 7.12);
+          return step(-3.36, p.z) * step(p.z, -.1) * step(-1.02, p.y) * step(p.y, 2.9) * step(uTrain.x, p.x) * step(p.x, uTrain.y);
+        }
         vec2 toScreen(vec3 p) { vec4 c = uVP * vec4(p, 1.); return c.xy / c.w * .5 + .5; }
         void main() {
           vec4 own = texture2D(tColor, vUv);
           if (abs(uShift) < .002) { gl_FragColor = own; return; }
           vec3 p = worldAt(vUv, texture2D(tDepth, vUv).x);
           float m = moving(p);
-          if (uRide < .5 || m < .5) { gl_FragColor = own; return; }
+          if (uRide > .5) { if (m < .5) { gl_FragColor = own; return; } }
+          else if (m < .5) {
+            if (p.z > -.1) { gl_FragColor = own; return; }      // in front of the train: sharp
+            vec3 dir = p - uEye;                                  // behind it: does the train sweep through here?
+            p = uEye + dir * ((-.2 - uEye.z) / dir.z);
+          }
           vec2 s = toScreen(p + vec3(uShift, 0., 0.)) - vUv;
           s *= min(1., .22 / max(length(s), 1e-5));
           float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uSeed, vec2(.06711056, .00583715))));
@@ -53,7 +61,7 @@ export class Camera35 {
     }));
     this.film = new FullScreenQuad(new THREE.ShaderMaterial({
       vertexShader: VERT,
-      uniforms: { tColor: { value: null }, uExposure: { value: 1 }, uFlash: { value: 0 }, uTime: { value: 0 }, uFringe: { value: 0 }, uAspect: { value: 1.6 }, uDark: { value: 0 } },
+      uniforms: { tColor: { value: null }, uExposure: { value: 1 }, uFlash: { value: 0 }, uTime: { value: 0 }, uFringe: { value: 0.0016 }, uAspect: { value: 1.6 }, uDark: { value: 0 } },
       fragmentShader: `
         varying vec2 vUv; uniform sampler2D tColor; uniform float uExposure, uFlash, uTime, uFringe, uAspect, uDark;
         vec3 film(vec3 x) { // ACES fit (Stephen Hill)
@@ -69,9 +77,9 @@ export class Camera35 {
           vec3 col = vec3(texture2D(tColor, vUv + off).r, texture2D(tColor, vUv).g, texture2D(tColor, vUv - off).b);
           col = col * uExposure + vec3(1., .93, .8) * uFlash;
           col = film(col);
-          col *= 1. - smoothstep(.25, 1.5, r2) * .22;
+          col *= 1. - smoothstep(.25, 1.5, r2) * .55;
           col = pow(col, vec3(1. / 2.2));
-          col += (hash(gl_FragCoord.xy) - .5) * .008;
+          col += (hash(gl_FragCoord.xy) - .5) * .022;
           gl_FragColor = vec4(col * (1. - uDark), 1.);
         }`,
       depthTest: false, depthWrite: false,
@@ -85,7 +93,7 @@ export class Camera35 {
     this.film.material.uniforms.uAspect.value = w / h;
   }
 
-  shoot(scene, camera, { shift = 0, ride = false, time = 0 }) {
+  shoot(scene, camera, { shift = 0, ride = false, train = [0, 0], time = 0 }) {
     const r = this.renderer;
     r.setRenderTarget(this.scene);
     r.render(scene, camera);
@@ -94,7 +102,7 @@ export class Camera35 {
     u.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     u.uInv.value.copy(u.uVP.value).invert();
     u.uEye.value.setFromMatrixPosition(camera.matrixWorld);
-    u.uShift.value = shift; u.uRide.value = ride ? 1 : 0; u.uSeed.value = (time * 60) % 61;
+    u.uShift.value = shift; u.uRide.value = ride ? 1 : 0; u.uTrain.value.set(...train); u.uSeed.value = (time * 60) % 61;
     r.setRenderTarget(this.blurred);
     this.blur.render(r);
     const out = this.blurred;

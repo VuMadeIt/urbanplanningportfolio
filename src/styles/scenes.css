@@ -1,71 +1,156 @@
-/* The pictures: the opening, the station headers and the ride. A still of the 3D station is always
-   there first; the live one fades in over it where the browser can draw it. */
-.js .station { display: none; }
-.js .station.is-current { display: block; }
-.hero, .platform { position: relative; height: 100svh; min-height: 460px; background: #1a1917; overflow: hidden; }
-.platform { display: none; }
-.is-intro .platform { display: block; position: fixed; inset: 0; z-index: 50; }
-.is-intro body { overflow: hidden; }
-.hero-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: none; }
-.world { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.world-in .world { opacity: 1; transition: opacity 700ms ease; }
-/* the name is in the picture; it stays as text for readers, search and focus */
-.hero-name { position: absolute; left: 50%; top: 40%; opacity: 0; pointer-events: none; }
+/* =========================================================
+   Scenes: tile walls, track, platform edge, street, bike lane
+   ========================================================= */
 
-/* the platform floor turns into the page */
-.hero-foot { position: absolute; inset: auto 0 0; z-index: 2; background: var(--paper); }
-.hero-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px 48px; min-height: 124px; padding-block: 22px; }
-.hero-lead { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.28; letter-spacing: -.012em; font-weight: 500; max-width: 34em; }
-.hero-go { display: flex; gap: 10px; flex: none; }
-
-/* the opening */
-.intro-tools { position: absolute; z-index: 2; left: 50%; bottom: clamp(28px, 7svh, 72px); translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 16px; border-radius: calc(var(--r) * 2); background: var(--enamel); color: #fff; transition: opacity 300ms, transform 400ms var(--ease), visibility 0s 400ms; }
-.intro-tools.is-gone { opacity: 0; transform: translateY(16px); visibility: hidden; }
-.intro-sign { display: flex; align-items: center; gap: 10px; padding: 0 4px 14px; font-size: 19px; }
-.intro-sign strong { font-weight: 600; margin-left: -4px; }
-.intro-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.intro-btns .btn { min-height: 56px; min-width: 168px; font-size: var(--t-body); }
-.intro-skip { position: absolute; z-index: 3; right: var(--m); bottom: 28px; }
-.intro-skip[hidden] { display: none; }
-
-/* the ride */
-.ride { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; visibility: hidden; }
-.ride.is-on { visibility: visible; pointer-events: auto; cursor: pointer; }
-.ride-world, .ride-fade, .ride-out, .ride-doors { position: absolute; inset: 0; }
-.ride-world { background: #1a1917; }
-.ride-fade { background: var(--enamel); }
-.ride-out { overflow: hidden; background: #17181a; }
-.ride-strip { position: absolute; inset: 0 auto 0 0; display: flex; height: 100%; will-change: transform; }
-.rs-wall { position: relative; flex: none; width: 100vw; display: grid; place-items: center; background: var(--wall); color: var(--name); border-top: 19vh solid var(--name); border-bottom: 20vh solid #8d8a83; }
-.rs-wall::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#b9b5ac 0 0) 0 0 / 100% 2px, linear-gradient(90deg, #b9b5ac 0 0) 0 0 / 2px 100%; background-size: 110px 55px; background-image: linear-gradient(#c3bfb6 2px, transparent 2px), linear-gradient(90deg, #c3bfb6 2px, transparent 2px); }
-.rs-wall span { position: relative; font-size: clamp(56px, 12vw, 200px); font-weight: 600; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
-.rs-tunnel { position: relative; flex: none; width: 420vw; }
-.rs-tunnel i { position: absolute; top: 26%; width: 7vw; height: 10px; background: #fff1c2; }
-.ride-leaf { position: absolute; top: 0; height: 100%; width: calc(50% + 1px); }
-.ride-leaf--l { left: 0; } .ride-leaf--r { right: 0; }
-.ride-top { position: absolute; inset: 0 0 auto; z-index: 2; height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--m); background: var(--enamel); color: #fff; }
-.ride-led { color: #ffb400; font-weight: 600; font-size: 20px; white-space: nowrap; }
-.ride-led-b { color: #fff; }
-.ride-map { display: flex; font-size: 15px; color: #a9a7a2; }
-.ride-map li { position: relative; padding: 0 14px 18px; }
-.ride-map li::before { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 4px; background: var(--yellow); }
-.ride-map li:first-child::before { left: 50%; } .ride-map li:last-child::before { right: 50%; }
-.ride-map li::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--yellow); }
-.ride-map .is-to { color: #fff; }
-.ride-map .is-to::after { background: #fff; transform: scale(calc(1 + var(--fill, 0) * .5)); }
-
-@media (max-width: 760px) {
-  .hero-foot .wrap { flex-direction: column; align-items: stretch; gap: 16px; padding-block: 18px 20px; }
-  .hero-go .btn { flex: 1; }
-  .hero-lead { font-size: 20px; }
-  .ride-map { display: none; }
-  .intro-tools { width: calc(100% - 32px); }
-  .intro-btns .btn { min-width: 0; padding: 0 12px; }
+/* ---------- Tile wall ---------- */
+.wall {
+  --wall: #e8e7e2; --trim: var(--red); --name: var(--ink);
+  position: absolute; inset: 0 0 auto 0;
+  background: var(--wall); color: var(--name);
+  display: grid; place-items: center;
+  overflow: hidden;
 }
-@media (max-height: 520px) {
-  .hero, .platform { min-height: 300px; }
-  .hero-foot .wrap { min-height: 0; padding-block: 12px; flex-direction: row; align-items: center; }
-  .hero-lead { font-size: 17px; }
-  .hero-go .btn { flex: none; min-height: 44px; }
-  .intro-tools { bottom: 14px; }
+.wall::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--tiles); background-size: 174px 87px;
+}
+.wall-trim { position: absolute; left: 0; right: 0; top: 0; height: var(--bar-h); background: var(--trim); }
+.wall-name {
+  position: relative;
+  font-size: var(--fit, var(--t-mon));
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+  padding: var(--bar-h) 0 0 0.035em;
+}
+.wall-word { display: inline-block; }
+.wall--home { --wall: #e8e7e2; --trim: var(--red); --name: var(--ink); }
+.wall--social { --wall: var(--yellow); --trim: var(--ink); --name: var(--ink); }
+.wall--about { --wall: var(--blue); --trim: var(--gold); --name: var(--gold); }
+.wall--contact { --wall: #1a1a1a; --trim: var(--red); --name: var(--paper); }
+
+.wall-sign {
+  position: absolute; right: var(--m); top: calc(var(--bar-h) + 24px); z-index: 1;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--ink); color: #fff; padding: 8px 14px 8px 8px;
+  font-size: var(--t-small); font-weight: 600;
+}
+.platform .wall-sign { top: 12px; right: auto; left: var(--m); }
+.wall-sign-line { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-weight: 700; }
+
+/* ---------- Track and platform edge ---------- */
+.track { position: absolute; left: 0; right: 0; background: #171717; }
+.rail { position: absolute; left: 0; right: 0; height: 6px; background: #5d5d5b; }
+.rail:first-child { top: 30%; }
+.rail:last-child { top: 68%; height: 8px; }
+.edge { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; }
+.tactile { height: 26px; flex: none; background: var(--yellow-deep) var(--dots); background-size: 22px 22px; }
+.floor {
+  flex: 1; background: var(--concrete); color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gutter);
+  padding: 12px var(--m);
+}
+
+/* ---------- Subway station hero ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero--subway { height: 100svh; min-height: 600px; background: #171717; }
+.hero--subway .wall { height: 76%; }
+.hero--subway .track { top: 76%; height: 8%; }
+.hero--subway .edge { top: 84%; }
+.hero-lead { max-width: 46ch; font-size: var(--t-small); line-height: 1.4; font-weight: 500; }
+.next-sign {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px;
+  background: var(--ink); color: #fff; font-weight: 600; font-size: var(--t-small); text-decoration: none;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
+}
+.next-sign svg { width: 20px; height: 20px; transition: transform var(--t-ui) var(--ease-out); }
+.next-sign:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .next-sign:hover { background: var(--red); }
+  .next-sign:hover svg { transform: translateX(4px); }
+}
+
+/* ---------- Home platform (the intro) ---------- */
+.platform { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #171717; }
+.platform .wall { height: 74%; place-items: start center; }
+.platform .wall-name { padding-top: clamp(96px, 12vh, 140px); }
+.platform .track { top: 60%; height: 26%; }
+.platform .edge { top: 84%; }
+.platform .floor { font-weight: 500; font-size: var(--t-small); }
+.train-wrap { position: absolute; left: 0; right: 0; bottom: 15%; height: var(--train-h, 46%); pointer-events: none; }
+.train { position: absolute; left: 0; bottom: 0; height: 100%; will-change: transform; }
+.train svg { height: 100%; width: auto; max-width: none; }
+.headlight { position: absolute; left: -10vw; top: 44%; width: 40vw; height: 40%; background: #fff3c4; border-radius: 50%; filter: blur(60px); opacity: 0; pointer-events: none; }
+.streaks { position: absolute; left: 0; right: 0; bottom: 18%; height: 42%; pointer-events: none; opacity: 0; }
+.streaks i { position: absolute; left: 0; height: 3px; background: #fff; opacity: 0.55; }
+.arrivals { display: inline-flex; align-items: center; gap: 14px; background: var(--ink); color: var(--amber); padding: 10px 16px; font-weight: 600; }
+.arrivals-label { color: #fff; font-weight: 500; }
+.arrivals-time { min-width: 5.5em; text-align: right; }
+
+/* ---------- Streetcar stop hero ---------- */
+.hero--street {
+  --sky: var(--red); --name-c: var(--paper); --bldg-1: #b51c15; --bldg-2: #9c1711; --bldg-3: #c5241c;
+  height: 100svh; min-height: 620px; background: var(--sky);
+  display: grid; grid-template-rows: 1fr auto auto;
+}
+.station--art .street-name { justify-self: center; padding-left: 0; padding-right: 0; }
+.station--art .hero--street { --sky: #ecebe6; --name-c: var(--ink); --bldg-1: #d4d3cd; --bldg-2: #c2c1ba; --bldg-3: #dedcd6; }
+.street-name {
+  align-self: end; justify-self: start;
+  padding: calc(var(--bar-h) + 16px) var(--m) 0;
+  font-size: var(--fit, var(--t-mon)); font-weight: 600; line-height: 0.8; letter-spacing: -0.04em;
+  text-transform: uppercase; white-space: nowrap; color: var(--name-c);
+  position: relative; z-index: 1;
+}
+.street { position: relative; height: 34vh; min-height: 220px; }
+.street-skyline { position: absolute; left: 0; right: 0; bottom: 30%; height: 100%; }
+.street-skyline svg { width: 100%; height: 100%; }
+.street-road { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: #2a2a2a; }
+.street-rail { position: absolute; left: 0; right: 0; height: 5px; background: #6b6b69; }
+.street-rail:first-child { top: 38%; }
+.street-rail:last-child { top: 70%; }
+.street-stop { position: absolute; z-index: 2; right: 14%; bottom: -12px; height: 118%; width: 120px; }
+.street-stop svg { height: 100%; width: auto; }
+.street-foot {
+  background: #cfccc5; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gutter);
+  padding: 22px var(--m);
+}
+
+/* ---------- Bike lane hero ---------- */
+.hero--bike { height: 100svh; min-height: 620px; display: grid; grid-template-rows: 1fr auto; background: var(--green); }
+.lane { position: relative; display: grid; place-items: center; overflow: hidden; color: #fff; padding-top: var(--bar-h); }
+.lane-line { position: absolute; left: 0; right: 0; height: 14px; background: #fff; opacity: 0.94; }
+.lane-line--top { top: calc(var(--bar-h) + 24px); }
+.lane-line--bottom { bottom: 28px; }
+.road-name {
+  font-size: var(--fit, clamp(64px, 11vw, 190px)); font-weight: 600; line-height: 0.82; letter-spacing: -0.02em;
+  text-transform: uppercase; text-align: center; white-space: nowrap;
+  transform: scaleY(1.45); transform-origin: center;
+}
+.road-name .rl { display: block; }
+.lane-stencil { position: absolute; left: 5vw; top: 50%; width: clamp(90px, 11vw, 170px); margin-top: calc(var(--bar-h) / 2); transform: translateY(-50%); opacity: 0.94; }
+.lane-arrow { position: absolute; right: 6vw; top: 50%; width: clamp(28px, 3vw, 44px); margin-top: calc(var(--bar-h) / 2); transform: translateY(-50%) rotate(90deg); opacity: 0.94; }
+.lane-foot { background: #2a2a2a; color: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: var(--gutter); padding: 22px var(--m); }
+.lane-foot .next-sign { background: var(--paper); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .lane-foot .next-sign:hover { background: var(--yellow); } }
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  .wall::after { background-size: 114px 57px; }
+  .hero--subway .wall { height: 64%; }
+  .hero--subway .track { top: 64%; height: 6%; }
+  .hero--subway .edge { top: 70%; }
+  .floor, .street-foot, .lane-foot { flex-direction: column; align-items: flex-start; justify-content: center; }
+  .platform .wall-name { line-height: 0.84; white-space: normal; padding-top: 104px; }
+  .platform .wall-word { display: block; }
+  .platform .floor { flex-direction: row; align-items: center; }
+  .platform-line { max-width: 18ch; }
+  .street-stop { right: 6%; width: 84px; height: 84%; z-index: 0; }
+  .lane-stencil { left: 4vw; top: auto; bottom: 64px; transform: none; }
+  .lane-arrow { right: 6vw; top: auto; bottom: 56px; transform: rotate(90deg); }
+  .road-name { transform: scaleY(1.35); }
 }

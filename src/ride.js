@@ -1,13 +1,15 @@
 import gsap from 'gsap';
 import { stations } from './data.js';
-import { chimeClose, chimeOpen, doorsMove, say, rideSound } from './audio.js';
+import { streetcarSVG, streetcarDoorX, streetcarWidth, STREETCAR, cyclistSVG, poseCyclist, skylineSVG, stopPoleSVG } from './kit.js';
+import { chimeClose, chimeOpen, doorsMove, gong, bell, say, rideSound, outdoors } from './audio.js';
 import { reduced } from './content.js';
 import { world3D, headerWorld, onPlatform } from './subway.js';
 
+const DOORS = { shrine: 'doors-right', home: 'doors-right', social: 'doors-right', art: 'doors-left', about: 'doors-left', contact: 'doors-left' };
 let firstRide = true;
 
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
-const order = stations.map((s) => s.id);
+const order = stations.filter((s) => !s.hidden).map((s) => s.id);
 const layer = () => document.getElementById('ride');
 
 let active = null; // the running timeline
@@ -26,7 +28,8 @@ export function ride(fromId, toId, { swap, reveal, speed = 1 }) {
   const to = byId[toId], from = byId[fromId] || byId.home;
   target = toId;
   if (reduced.matches) return fade(to, swap, reveal);
-  const run = world3D.live ? subwayRide3D : subwayRide;
+  const kind = to.mode;
+  const run = kind === 'bike' ? bikeRide : kind === 'streetcar' ? streetcarRide : world3D.live ? subwayRide3D : subwayRide;
   const tl = run(from, to, swap, reveal);
   tl.timeScale(speed);
   return tl;
@@ -58,7 +61,7 @@ function begin(html, cls) {
 /* Reduced motion: a plain crossfade through the station's colour       */
 /* ------------------------------------------------------------------ */
 function fade(to, swap, reveal) {
-  const { el, end } = begin(`<div class="ride-fade"></div>`, 'ride--fade');
+  const { el, end } = begin(`<div class="ride-fade" style="background:${to.wall}"></div>`, 'ride--fade');
   const f = el.firstChild;
   active = gsap.timeline({ onComplete: end })
     .fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' })
@@ -93,7 +96,7 @@ function leafSVG(side) {
 }
 
 function stationWall(s, cls) {
-  return `<div class="rs-wall ${cls}" style="--wall:${s.wall};--name:${s.ink}"><span>${s.name}</span></div>`;
+  return `<div class="rs-wall ${cls}" style="--wall:${s.wall};--trim:${s.trim || s.ink};--name:${s.ink}"><span>${s.name}</span></div>`;
 }
 
 function lineMap(fromId, toId) {
@@ -104,10 +107,11 @@ function lineMap(fromId, toId) {
 function subwayRide3D(from, to, swap, reveal) {
   const w = world3D.live;
   const fromPlatform = onPlatform(from.id);
+  const lands = !!document.querySelector(`#${to.id} .hero--subway`);
   const { el, end } = begin(`
     <div class="ride-world"></div>
     <div class="ride-top">
-      <p class="ride-led"><span class="ride-led-a">Next station</span> <span class="ride-led-b">${to.name}</span></p>
+      <p class="ride-led"><span class="ride-led-a">${to.hidden ? 'Unscheduled stop' : 'Next station'}</span> <span class="ride-led-b">${to.name}</span></p>
       ${lineMap(from.id, to.id)}
     </div>`, 'ride--world');
   const top = el.querySelector('.ride-top');
@@ -134,6 +138,7 @@ function subwayRide3D(from, to, swap, reveal) {
   active.fromTo(top, { yPercent: -100 }, { yPercent: 0, duration: 0.5, ease: 'expo.out' }, 0.3)
     .fromTo(marker, { '--fill': 0 }, { '--fill': 1, duration: 2.4, ease: 'power2.inOut' }, 1)
     .to(top, { yPercent: -100, duration: 0.4, ease: 'power2.in' }, '-=0.75');
+  if (!lands) active.to(el, { opacity: 0, duration: 0.45, ease: 'none' }, '-=0.45');
   // start on a fresh frame, or the work of setting up would eat the first part of the ride
   const tl = active.pause();
   requestAnimationFrame(() => requestAnimationFrame(() => { if (active === tl) tl.play(); }));
@@ -145,12 +150,12 @@ function subwayRide(from, to, swap, reveal) {
   const { el, end } = begin(`
     <div class="ride-out"><div class="ride-strip">
       ${stationWall(from, 'rs-from')}
-      <div class="rs-tunnel">${lights}</div>
+      <div class="rs-tunnel">${lights}<b></b><b></b><b></b></div>
       ${stationWall(to, 'rs-to')}
     </div></div>
     <div class="ride-doors">${leafSVG('l')}${leafSVG('r')}</div>
     <div class="ride-top">
-      <p class="ride-led"><span class="ride-led-a">Next station</span> <span class="ride-led-b">${to.name}</span></p>
+      <p class="ride-led"><span class="ride-led-a">${to.hidden ? 'Unscheduled stop' : 'Next station'}</span> <span class="ride-led-b">${to.name}</span></p>
       ${lineMap(from.id, to.id)}
     </div>`, 'ride--subway');
 
@@ -185,5 +190,87 @@ function subwayRide(from, to, swap, reveal) {
     .to(R, { xPercent: 100, duration: 0.65, ease: 'power3.inOut' }, 3.0)
     .call(() => reveal?.(), null, 3.1)
     .to(top, { yPercent: -100, duration: 0.4, ease: 'power2.in' }, 3.25);
+  return active;
+}
+
+/* ------------------------------------------------------------------ */
+/* Streetcar: you step out to the stop. The streetcar pulls in.         */
+/* ------------------------------------------------------------------ */
+function streetcarRide(from, to, swap, reveal) {
+  const art = to.id === 'art';
+  const { el, end } = begin(`
+    <div class="rst ${art ? 'rst--paper' : ''}">
+      <div class="rst-skyline">${skylineSVG(21)}</div>
+      <div class="rst-road"><span></span><span></span></div>
+      <div class="rst-car">${streetcarSVG((to.name + ' ').toUpperCase() + '504')}</div>
+      <div class="rst-walk"></div>
+      <div class="rst-pole">${stopPoleSVG()}</div>
+      <p class="rst-sign"><span>Next streetcar</span> <strong>${to.name}</strong></p>
+    </div>`, 'ride--street');
+
+  const scene = el.querySelector('.rst');
+  const carEl = el.querySelector('.rst-car');
+  const sky = el.querySelector('.rst-skyline');
+  const svg = carEl.querySelector('svg');
+  const h = carEl.getBoundingClientRect().height;
+  const s = h / STREETCAR.H;
+  const w = streetcarWidth() * s;
+  const stopX = window.innerWidth * 0.42 - streetcarDoorX(1) * s;
+
+  active = gsap.timeline({ onComplete: end })
+    .fromTo(scene, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' })
+    .call(() => { gong(); say(['next-projects'], { delay: 0.7 }); }, null, 0.35)
+    .fromTo(carEl, { x: -w }, { x: stopX, duration: 1.75, ease: 'power3.out' }, 0.35)
+    .fromTo(sky, { x: 0 }, { x: -window.innerWidth * 0.04, duration: 1.75, ease: 'power3.out' }, 0.35)
+    .to(carEl, { x: stopX + 5 * s, duration: 0.18, yoyo: true, repeat: 1, ease: 'sine.out' })
+    .to(svg.querySelectorAll('.dl'), { x: -70, duration: 0.5, ease: 'power2.inOut' }, '+=0.05')
+    .to(svg.querySelectorAll('.dr'), { x: 70, duration: 0.5, ease: 'power2.inOut' }, '<')
+    .call(swap)
+    .add(() => {
+      const r = carEl.getBoundingClientRect();
+      const ox = r.left + streetcarDoorX(1) * s;
+      const oy = r.top + 252 * s;
+      gsap.set(scene, { transformOrigin: `${ox}px ${oy}px` });
+    })
+    .to(scene, { scale: 10, duration: 0.75, ease: 'power3.in' })
+    .call(() => reveal?.(), null, '-=0.1')
+    .to(el, { opacity: 0, duration: 0.14, ease: 'none' }, '-=0.08')
+    .set(el, { opacity: 1 });
+  return active;
+}
+
+/* ------------------------------------------------------------------ */
+/* Bike lane: a green lane sweeps across, a rider pedals through.       */
+/* ------------------------------------------------------------------ */
+function bikeRide(from, to, swap, reveal) {
+  const marks = Array.from({ length: 10 }, (_, i) => `<svg class="rbk-stencil" style="left:${i * 46}vw" viewBox="0 0 120 80" aria-hidden="true"><use href="#i-bike-stencil"/></svg>`).join('');
+  const dashes = Array.from({ length: 40 }, (_, i) => `<i style="left:${i * 12}vw"></i>`).join('');
+  const { el, end } = begin(`
+    <div class="rbk">
+      <div class="rbk-marks">${marks}<div class="rbk-dash">${dashes}</div></div>
+      <span class="rbk-line rbk-line--t"></span><span class="rbk-line rbk-line--b"></span>
+      <div class="rbk-rider">${cyclistSVG()}</div>
+      <p class="rbk-sign">Bike lane to <strong>${to.name}</strong></p>
+    </div>`, 'ride--bike');
+
+  const lane = el.querySelector('.rbk');
+  const marksEl = el.querySelector('.rbk-marks');
+  const rider = el.querySelector('.rbk-rider');
+  const svg = rider.querySelector('svg');
+  let angle = 0, speed = 9;
+  const pedal = (t, dt) => { angle += speed * (dt / 1000); poseCyclist(svg, angle); };
+  poseCyclist(svg, 0);
+  gsap.ticker.add(pedal);
+  const vw = window.innerWidth;
+
+  active = gsap.timeline({ onComplete: () => { gsap.ticker.remove(pedal); end(); } })
+    .fromTo(lane, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power3.inOut' })
+    .call(() => { outdoors(2.6); bell(); say(['next-case-studies'], { delay: 0.6 }); }, null, 0.2)
+    .fromTo(marksEl, { x: 0 }, { x: -vw * 2.2, duration: 2.3, ease: 'power1.inOut' }, 0)
+    .fromTo(rider, { x: -vw * 0.45 }, { x: vw * 0.5 - rider.offsetWidth / 2, duration: 0.85, ease: 'power3.out' }, 0.25)
+    .call(swap, null, 1.15)
+    .to(rider, { x: vw * 1.15, duration: 0.7, ease: 'power2.in', onStart: () => (speed = 14) }, 1.25)
+    .to(lane, { clipPath: 'inset(0% 0% 0% 100%)', duration: 0.6, ease: 'power3.inOut' }, 1.5)
+    .call(() => reveal?.(), null, 1.6);
   return active;
 }
