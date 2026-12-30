@@ -2,20 +2,22 @@
    there first; the live one fades in over it where the browser can draw it. */
 .js .station { display: none; }
 .js .station.is-current { display: block; }
-.hero, .platform { position: relative; height: 100svh; min-height: 460px; background: #1a1917; overflow: hidden; }
-.platform { display: none; }
+.hero { position: relative; }
+/* the picture has its own frame, so the page never covers any of it: wall, yellow edge and floor all show */
+.hero-view { position: relative; height: 66svh; min-height: 400px; background: #1a1917; overflow: hidden; }
+.platform { display: none; background: #1a1917; overflow: hidden; }
 .is-intro .platform { display: block; position: fixed; inset: 0; z-index: 50; }
 .is-intro body { overflow: hidden; }
-.hero-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: none; }
+.hero-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; border-radius: 0; background: none; }
 .world { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .world-in .world { opacity: 1; transition: opacity 700ms ease; }
 /* the name is in the picture; it stays as text for readers, search and focus */
 .hero-name { position: absolute; left: 50%; top: 40%; opacity: 0; pointer-events: none; }
 
-/* the platform floor turns into the page */
-.hero-foot { position: absolute; inset: auto 0 0; z-index: 2; background: var(--paper); }
+/* then the page */
+.hero-foot { position: relative; z-index: 2; background: var(--paper); }
 .hero-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px 48px; min-height: 124px; padding-block: 22px; }
-.hero-lead { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.28; letter-spacing: -.012em; font-weight: 500; max-width: 34em; }
+.hero-lead { font-size: clamp(20px, 1.9vw, 27px); line-height: 1.28; letter-spacing: -.012em; font-weight: 400; max-width: 34em; }
 .hero-go { display: flex; gap: 10px; flex: none; }
 
 /* the opening */
@@ -43,7 +45,7 @@
 .rs-tunnel i { position: absolute; top: 26%; width: 7vw; height: 10px; background: #fff1c2; }
 .ride-leaf { position: absolute; top: 0; height: 100%; width: calc(50% + 1px); }
 .ride-leaf--l { left: 0; } .ride-leaf--r { right: 0; }
-.ride-top { position: absolute; inset: 0 0 auto; z-index: 2; height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--m); background: var(--enamel); color: #fff; }
+.ride-top { position: absolute; inset: 0 0 auto; z-index: 2; height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--m); background: var(--enamel); color: #fff; opacity: .999; }
 .ride-led { color: #ffb400; font-weight: 600; font-size: 20px; white-space: nowrap; }
 .ride-led-b { color: #fff; }
 .ride-map { display: flex; font-size: 15px; color: #a9a7a2; }
@@ -63,7 +65,7 @@
   .intro-btns .btn { min-width: 0; padding: 0 12px; }
 }
 @media (max-height: 520px) {
-  .hero, .platform { min-height: 300px; }
+  .hero-view { height: 74svh; min-height: 240px; }
   .hero-foot .wrap { min-height: 0; padding-block: 12px; flex-direction: row; align-items: center; }
   .hero-lead { font-size: 17px; }
   .hero-go .btn { flex: none; min-height: 44px; }

@@ -1,5 +1,6 @@
 // The bridge between the page and the 3D stations. Everything here is optional: if WebGL 2 is missing
 // or anything fails to load, the page keeps the still pictures of the same stations.
+import gsap from 'gsap';
 import { reduced } from './content.js';
 
 const html = document.documentElement;
@@ -41,24 +42,43 @@ export function whenFlat(fn) { onGiveUp.add(fn); }
 export function giveUp() {
   if (failed) return;
   failed = true;
+  settle();
   world?.dispose();
   html.classList.remove('has-world', 'world-in');
   onGiveUp.forEach((fn) => fn());
 }
 
-const heroOf = (id) => document.querySelector(`#${id} .hero`);
+const viewOf = (id) => document.querySelector(`#${id} .hero-view`);
 
 /** Show this station's header in 3D, or put the picture away if it has none */
 export function headerWorld(id) {
   if (failed || !world) return;
-  const el = heroOf(id);
+  settle();
+  const el = viewOf(id);
   if (!el) { world.leave(); return; }
   world.rest();
   world.mount(el, id);
   html.classList.add('world-in');
 }
+/* The full-screen picture becomes the header: its frame draws up from the bottom and the page follows it */
+let landing = null;
+export function settle() { landing?.progress(1); }
+export function landWorld(id) {
+  if (failed || !world) return;
+  settle();
+  const el = viewOf(id), full = innerHeight, end = el.clientHeight;
+  html.classList.add('world-in');
+  if (end >= full - 2) { world.mount(el, id); return; }
+  world.pin(full, end);
+  el.style.height = `${full}px`;
+  world.mount(el, id);
+  landing = gsap.to(el, {
+    height: end, duration: 1.1, ease: 'expo.inOut',
+    onComplete: () => { landing = null; el.style.height = ''; world.pin(0); window.dispatchEvent(new Event('landed')); },
+  });
+}
 /** Is the 3D header of this station what the visitor is looking at right now? */
 export function onPlatform(id) {
-  const el = heroOf(id);
+  const el = viewOf(id);
   return !!world && !!el && world.host === el && window.scrollY < innerHeight * 0.35;
 }

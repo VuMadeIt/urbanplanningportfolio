@@ -1,25 +1,26 @@
 import gsap from 'gsap';
-import { giveUp } from './subway.js';
-import { prime, trainArrives, horn, roomTone, chimeOpen, doorsMove, rideSound, say, sound } from './audio.js';
+import { giveUp, landWorld } from './subway.js';
+import { prime, trainPasses, roomTone, say, sound } from './audio.js';
 
 const PATIENCE = 8000; // how long a visitor who has chosen will wait for the 3D station, in ms
 
 /**
- * The opening. You are on the platform. Choose sound or no sound; the train comes in, the doors open,
- * you step aboard, and as it pulls out there is the name on the wall.
+ * The opening. You are on the platform. Choose sound or no sound; one train runs through without stopping,
+ * and when it has gone the name is on the wall. Doors, chimes and announcements belong to the rides.
  * `ready` resolves to the 3D world, or to null: then a still picture of the platform fades into the page.
  */
-export function runIntro({ ready, hero, onBoarded }) {
+export function runIntro({ ready, onBoarded }) {
   const html = document.documentElement;
   const platform = document.getElementById('platform');
   const tools = platform.querySelector('.intro-tools');
   const skipBtn = platform.querySelector('.intro-skip');
   let tl = null, done = false, chosen = false;
 
-  const heard = prime(['train-arrive', 'chime-open', 'doors-thud', 'welcome', 'ride-bed']);
+  const heard = prime(['ride-bed', 'welcome']);
   ready.then((w) => {
     if (!w || done) return;
     w.mount(platform, 'home');
+    w.paint(false);
     html.classList.add('world-in');
   });
 
@@ -35,7 +36,7 @@ export function runIntro({ ready, hero, onBoarded }) {
 
   function flat() {
     tl = gsap.timeline()
-      .call(() => { chimeOpen(); doorsMove(0.1); say(['welcome'], { delay: 0.7 }); })
+      .call(() => { trainPasses(2.2); say(['welcome'], { delay: 1.8 }); })
       .to(platform, { opacity: 0, duration: 0.6, ease: 'none' }, 0.5)
       .call(() => finish({ rolling: true }));
   }
@@ -56,12 +57,10 @@ export function runIntro({ ready, hero, onBoarded }) {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (done) return;
     if (w.dead) { flat(); return; }
-    tl = w.arrive({
-      onArriving: () => { trainArrives(); horn(0.9); },
-      onDoors: () => { chimeOpen(); doorsMove(0.1); say(['welcome'], { delay: 0.7 }); },
-      onInside: () => rideSound(1.9, 0.6),
+    tl = w.pass({
+      onStart: () => trainPasses(),
       // the page is yours as soon as the name shows; the train finishes leaving on its own
-      onReveal: () => { w.mount(hero, 'home'); finish({ rolling: true }); },
+      onReveal: () => { landWorld('home'); finish({ rolling: true }); say(['welcome'], { delay: 0.5 }); },
     });
   }
 

@@ -5,25 +5,26 @@ import './styles/lab.css';
  * (data-lab-*), styled in lab.css, so what looks good here can be moved into tokens.css as it is.
  */
 const KNOBS = [
-  ['header', 'Station header', [['live', '3D station'], ['short', 'Shorter'], ['plain', 'Just the name']]],
-  ['order', 'Home page starts with', [['person', 'Who he is'], ['proof', 'Results'], ['work', 'Experience']]],
-  ['line', 'Experience and conferences', [['line', 'Line'], ['train', 'Line + train'], ['cards', 'Cards'], ['table', 'Table']]],
+  ['header', 'Station header', [['short', '3D station'], ['tall', 'Full screen'], ['plain', 'Just the name']]],
+  ['order', 'Home page starts with', [['work', 'Experience'], ['person', 'Who he is'], ['proof', 'Results']]],
+  ['line', 'Experience and conferences', [['table', 'List'], ['line', 'Line'], ['train', 'Line + train'], ['cards', 'Cards']]],
   ['layout', 'Section headings', [['side', 'On the left'], ['top', 'On top'], ['centre', 'Centred']]],
-  ['type', 'Headline style', [['calm', 'Calm'], ['light', 'Light'], ['signage', 'Signage']]],
-  ['page', 'Page colour', [['white', 'White'], ['warm', 'Warm'], ['night', 'Night']]],
-  ['accent', 'Accent', [['station', 'Per station'], ['ink', 'Black'], ['red', 'TTC red']]],
-  ['nav', 'Navigation bar', [['line', 'Line map'], ['text', 'Plain'], ['float', 'Floating']]],
+  ['type', 'Headline style', [['light', 'Light'], ['calm', 'Bold'], ['signage', 'Signage']]],
+  ['page', 'Page colour', [['warm', 'Warm'], ['white', 'White'], ['night', 'Night']]],
+  ['accent', 'Accent', [['ink', 'Black'], ['station', 'Per station'], ['red', 'TTC red']]],
+  ['nav', 'Navigation bar', [['text', 'Plain'], ['line', 'Line map'], ['float', 'Floating']]],
   ['corners', 'Corners', [['soft', 'Soft'], ['square', 'Square'], ['round', 'Round']]],
   ['space', 'Spacing', [['normal', 'Normal'], ['tight', 'Tight'], ['airy', 'Airy']]],
 ];
 const LIVE = Object.fromEntries(KNOBS.map(([k, , o]) => [k, o[0][0]]));
+const BOLD = { type: 'calm', page: 'white', accent: 'station' };
 const LOOKS = [
-  ['Main site', 'The design as built', {}],
-  ['Signage', 'Big capitals, square, loud', { type: 'signage', corners: 'square', accent: 'ink', layout: 'top', line: 'train' }],
-  ['Gallery', 'Quiet, warm, lots of air', { type: 'light', page: 'warm', space: 'airy', nav: 'text', accent: 'ink' }],
-  ['Recruiter', 'Everything in one minute', { header: 'short', order: 'work', line: 'table', space: 'tight', nav: 'text' }],
-  ['Night ride', 'The page stays underground', { page: 'night', nav: 'float', corners: 'round', line: 'train' }],
-  ['Product', 'Centred, rounded, cards', { layout: 'centre', corners: 'round', line: 'cards', nav: 'float', space: 'airy' }],
+  ['Main site', 'Gallery look, recruiter layout', {}],
+  ['Before', 'The site as it was', { ...BOLD, header: 'tall', order: 'person', line: 'line', nav: 'line' }],
+  ['Signage', 'Big capitals, square, loud', { type: 'signage', page: 'white', header: 'tall', order: 'person', nav: 'line', corners: 'square', layout: 'top', line: 'train' }],
+  ['Gallery', 'Quiet, warm, lots of air', { header: 'tall', order: 'person', line: 'line', space: 'airy' }],
+  ['Recruiter', 'Everything in one minute', { ...BOLD, space: 'tight' }],
+  ['Night ride', 'The page stays underground', { ...BOLD, page: 'night', header: 'tall', order: 'person', nav: 'float', corners: 'round', line: 'train' }],
 ];
 const KEY = 'lv-lab';
 

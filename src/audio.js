@@ -48,12 +48,6 @@ export function chimeClose() {
   if (real('chime-close', 0.55)) return;
   [880, 740, 587].forEach((f, i) => tone(f, i * 0.16, 0.5, { partials: [1, 2.01], gain: 0.22 }));
 }
-/** Doors open: two rising notes */
-export function chimeOpen() {
-  if (!enabled || !ensure()) return;
-  if (real('chime-open', 0.75)) return;
-  [587, 880].forEach((f, i) => tone(f, i * 0.14, 0.45, { partials: [1, 2.01], gain: 0.18 }));
-}
 /** Train rumble: filtered noise that swells and fades */
 export function rumble(duration = 3, peak = 0.35) {
   if (!enabled || !ensure()) return;
@@ -78,12 +72,12 @@ export function rumble(duration = 3, peak = 0.35) {
 
 /* ---------------- Station announcements and the sound of the car ----------------
    public/audio holds real TTC recordings (CC BY 4.0, PascalHD via Wikimedia Commons): "Please stand
-   clear of the doors", "Doors will open on the left/right" and the car moving between Museum and
-   Queen's Park. The TTC's own voice can't say "Liam Vu", so the station names are synthesized
-   (Kokoro, Apache 2.0) and passed through a small PA-speaker filter to sit beside the real clips. */
+   clear of the doors", the door chime, and the car moving between Museum and Queen's Park. The TTC never
+   recorded "Liam Vu", so the stops are read by a computer voice (Kokoro, Apache 2.0) in the TTC's own wording,
+   then matched to the tone and loudness of the real clips. Rebuild them with scripts/announcements.py. */
 const buffers = new Map();
 const decoded = new Map();
-const CLIPS = ['arriving-home', 'welcome', 'stand-clear', 'doors-left', 'doors-right', 'ride-bed', 'train-arrive', 'chime-open', 'chime-close', 'doors-thud',
+const CLIPS = ['welcome', 'stand-clear', 'ride-bed', 'chime-close', 'doors-thud',
   ...['home', 'social', 'art', 'contact', 'projects', 'case-studies'].map((s) => `next-${s}`)];
 /** Fetch and decode ahead of time, without waking the speakers: browsers allow that before a click */
 let offline = null;
@@ -146,37 +140,41 @@ function real(name, gain = 1, { when = 0, pan = 0 } = {}) {
   return true;
 }
 
-/** The train comes in from the left and stops in front of you */
-export function trainArrives() {
+/** A train runs through without stopping: a real car recording, swelling and falling, left to right.
+ *  `lead` is how many seconds until its nose is in front of you, matched to world.pass(). */
+export function trainPasses(lead = 2.2, over = 2.7) {
   if (!enabled || !ensure()) return;
   const asked = ctx.currentTime;
-  clip('train-arrive').then((b) => {
-    if (!b || !enabled) return;
-    const late = Math.max(0, ctx.currentTime - asked);
-    const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
-    const t0 = ctx.currentTime;
-    s.buffer = b; g.gain.value = 1.5;
-    p.pan.setValueAtTime(-0.85, t0);
-    p.pan.linearRampToValueAtTime(-0.5, t0 + 2);
-    p.pan.linearRampToValueAtTime(0.1, t0 + 3.4);
-    p.pan.linearRampToValueAtTime(0, t0 + 6.6);
-    s.connect(g).connect(p).connect(master);
-    // under the recording, the floor itself: a low swell you feel more than hear
+  clip('ride-bed').then((b) => {
+    if (!enabled) return;
+    const t0 = ctx.currentTime, here = Math.max(0.2, lead - (t0 - asked)), gone = here + over;
+    const out = ctx.createGain(), pan = ctx.createStereoPanner(), lp = ctx.createBiquadFilter();
+    // far away you only hear the low end; the top arrives with the train
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(260, t0); lp.frequency.exponentialRampToValueAtTime(7500, t0 + here);
+    lp.frequency.setValueAtTime(7500, t0 + gone); lp.frequency.exponentialRampToValueAtTime(300, t0 + gone + 1.8);
+    out.gain.setValueAtTime(0.0001, t0); out.gain.exponentialRampToValueAtTime(0.3, t0 + here * 0.7); out.gain.exponentialRampToValueAtTime(1.25, t0 + here + 0.15);
+    out.gain.setValueAtTime(1.25, t0 + gone - 0.1); out.gain.exponentialRampToValueAtTime(0.0001, t0 + gone + 2);
+    pan.pan.setValueAtTime(-0.8, t0); pan.pan.linearRampToValueAtTime(-0.35, t0 + here); pan.pan.linearRampToValueAtTime(0.35, t0 + gone); pan.pan.linearRampToValueAtTime(0.85, t0 + gone + 1.5);
+    lp.connect(out).connect(pan).connect(master);
+    const run = ctx.createBufferSource();
+    if (b) { run.buffer = b; run.loop = true; run.loopStart = 1; run.loopEnd = b.duration - 1; } else { run.buffer = noise(); run.loop = true; }
+    // pitch drops as it goes by, as it does from a platform
+    run.playbackRate.setValueAtTime(1.07, t0); run.playbackRate.setValueAtTime(1.07, t0 + here); run.playbackRate.linearRampToValueAtTime(0.93, t0 + gone);
+    run.connect(lp); run.start(t0, b ? 4 : 0); run.stop(t0 + gone + 2.1);
+    // the floor itself: a low swell you feel more than hear
     const o = ctx.createOscillator(), og = ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(46, t0); o.frequency.linearRampToValueAtTime(29, t0 + 6.5);
-    og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.34, t0 + 2.6); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 6.6);
-    o.connect(og).connect(master); o.start(t0); o.stop(t0 + 6.8);
-    // rail joints under each truck, slowing with the train
-    for (let k = 0; k < 9; k++) {
-      const at = t0 + 2.3 + k * 0.3 + k * k * 0.026;
-      const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), ng = ctx.createGain();
-      n.buffer = noise(); f.type = 'bandpass'; f.frequency.value = 210 + (k % 2) * 70; f.Q.value = 2.2;
-      for (const d of [0, 0.085 + k * 0.012]) {
-        ng.gain.setValueAtTime(0.0001, at + d); ng.gain.linearRampToValueAtTime(0.5 - k * 0.035, at + d + 0.006); ng.gain.exponentialRampToValueAtTime(0.0001, at + d + 0.075);
-      }
-      n.connect(f).connect(ng).connect(p); n.start(at); n.stop(at + 0.35);
+    o.type = 'sine'; o.frequency.setValueAtTime(48, t0); o.frequency.linearRampToValueAtTime(38, t0 + gone + 1);
+    og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.3, t0 + here + 0.2); og.gain.exponentialRampToValueAtTime(0.0001, t0 + gone + 0.8);
+    o.connect(og).connect(master); o.start(t0); o.stop(t0 + gone + 1);
+    // wheels over a rail joint: two trucks at each end of three cars
+    for (let c = 0; c < 3; c++) for (const w of [0, 0.09, 0.62, 0.71]) {
+      const at = t0 + here + c * (over / 3) + w;
+      const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      n.buffer = noise(); f.type = 'bandpass'; f.frequency.value = 230; f.Q.value = 2.2;
+      g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.42, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.08);
+      n.connect(f).connect(g).connect(pan); n.start(at); n.stop(at + 0.12);
     }
-    s.start(t0, late);
   });
 }
 
@@ -188,24 +186,6 @@ function noise() {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   return noiseBuf;
-}
-
-/** Two short blasts from up the tunnel, softened by distance and echo */
-export function horn(delay = 0) {
-  if (!enabled || !ensure()) return;
-  const t0 = ctx.currentTime + delay;
-  const lp = ctx.createBiquadFilter(), out = ctx.createGain(), echo = ctx.createDelay(1), fb = ctx.createGain(), pan = ctx.createStereoPanner();
-  lp.type = 'lowpass'; lp.frequency.value = 1150; lp.Q.value = 0.4;
-  out.gain.value = 0.075; echo.delayTime.value = 0.19; fb.gain.value = 0.42; pan.pan.value = -0.7;
-  lp.connect(out); out.connect(pan); out.connect(echo); echo.connect(fb).connect(echo); echo.connect(pan); pan.connect(master);
-  for (const [at, len] of [[0, 0.32], [0.46, 0.5]]) for (const f of [311, 370, 466]) for (const d of [-5, 4]) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
-    g.gain.setValueAtTime(0.0001, t0 + at); g.gain.linearRampToValueAtTime(0.4, t0 + at + 0.05);
-    g.gain.setValueAtTime(0.4, t0 + at + len - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
-    o.connect(g).connect(lp); o.start(t0 + at); o.stop(t0 + at + len + 0.02);
-  }
-  setTimeout(() => pan.disconnect(), (delay + 4) * 1000);
 }
 
 /** Door leaves: a breath of air, then the real thud of them seating */

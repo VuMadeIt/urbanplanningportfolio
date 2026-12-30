@@ -1,8 +1,8 @@
 import gsap from 'gsap';
 import { stations } from './data.js';
-import { chimeClose, chimeOpen, doorsMove, say, rideSound } from './audio.js';
+import { chimeClose, doorsMove, say, rideSound } from './audio.js';
 import { reduced } from './content.js';
-import { world3D, headerWorld, onPlatform } from './subway.js';
+import { world3D, headerWorld, landWorld, settle, onPlatform } from './subway.js';
 
 let firstRide = true;
 
@@ -103,6 +103,7 @@ function lineMap(fromId, toId) {
 /* The 3D ride: the station you leave, the tunnel and the station you reach are one continuous shot */
 function subwayRide3D(from, to, swap, reveal) {
   const w = world3D.live;
+  settle();
   const fromPlatform = onPlatform(from.id);
   const { el, end } = begin(`
     <div class="ride-world"></div>
@@ -123,11 +124,11 @@ function subwayRide3D(from, to, swap, reveal) {
     onDoorsShut: () => doorsMove(),
     onMove: () => rideSound(2.5 / (active?.timeScale() || 1)),
     swap,
-    onArrive: () => { el.querySelector('.ride-led-a').textContent = 'Arriving at'; chimeOpen(); doorsMove(0.2); },
+    onArrive: () => { el.querySelector('.ride-led-a').textContent = 'Arriving at'; doorsMove(0.2); },
     onDone: () => {
-      el.style.opacity = '';
+      w.rest();
+      landWorld(to.id);
       end();
-      headerWorld(to.id);
       reveal?.();
     },
   });
@@ -179,7 +180,7 @@ function subwayRide(from, to, swap, reveal) {
     .fromTo(marker || document.createElement('i'), { '--fill': 0 }, { '--fill': 1, duration: 1.8, ease: 'power2.inOut' }, 0.95)
     .to(doors, { x: -6, duration: 0.18, yoyo: true, repeat: 1, ease: 'sine.out' }, 2.72)
     .call(() => { swap(); el.querySelector('.ride-led-a').textContent = 'Arriving at'; }, null, 2.78)
-    .call(chimeOpen, null, 2.9)
+    .call(() => doorsMove(), null, 2.95)
     .to(out, { opacity: 0, duration: 0.15, ease: 'none' }, 3.0)
     .to(L, { xPercent: -100, duration: 0.65, ease: 'power3.inOut' }, 3.0)
     .to(R, { xPercent: 100, duration: 0.65, ease: 'power3.inOut' }, 3.0)

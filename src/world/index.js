@@ -18,22 +18,9 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const SHUTTER = 1 / 48; // a 180 degree shutter at 24 frames a second
 
-/* The arrival, as a train does it: steady speed, then constant braking to a stop. Seconds and metres. */
-export const ARRIVE = { T: 6.6, brake: 4.2, v: 18.5 };
+/* The opening: a train that does not stop here. One steady run through the station. Seconds and metres. */
+export const PASS = { v: 26, from: -58 }; // from: where the nose is when it starts
 const stopX = -CAR.doors[1]; // the second door of the middle car stops dead ahead of you
-function arrival(t) {
-  const { T, brake, v } = ARRIVE;
-  const a = v / brake, cruise = T - brake;
-  if (t >= T) return { x: 0, v: 0, a: 0 };
-  if (t < cruise) return { x: -(v * brake) / 2 - v * (cruise - t), v, a: 0 };
-  const r = T - t;
-  return { x: -(a * r * r) / 2, v: a * r, a: -a };
-}
-function departure(t) {
-  const a = 9.5; // brisker than a real one: you have a website to read
-  return { x: (a * t * t) / 2, v: a * t, a };
-}
-
 export async function createWorld({ still = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'world';
@@ -181,15 +168,15 @@ export async function createWorld({ still = false } = {}) {
   /* State                                                              */
   /* ================================================================== */
   const S = {
-    trainT: -1, departT: -1, doors: 0, lead: 0,  // the far track
+    passT: -1, // the far track
     rideS: 0, rideV: 0, cabinDoors: 1, riding: 0, D: 1, // the near track
-    walk: 0, inside: 0, flash: 0, dark: 0, exposure: 1, dim: 0,
+    inside: 0, flash: 0, dark: 0, exposure: 1, dim: 0,
     wind: 0, time: 0, idle: 0, flick: 1,
   };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const body = { pitch: 0, pv: 0, y: 0, yv: 0 };    // the train on its springs
   const swing = { a: 0, v: 0, b: 0, bv: 0 };         // the hanging sign
-  let host = null, W = 0, H = 0, skin = null, aspect = 1.6;
+  let host = null, W = 0, H = 0, headH = 0, pinned = 0, landH = 0, refit = true, skin = null, aspect = 1.6;
   let visible = true, running = false, dead = false, needEnv = true;
   let resolution = 1;
   const base = { p: V(0, 1.55, 6.6), look: V(0, 1.42, -3.6), fov: 42 };
@@ -202,9 +189,13 @@ export async function createWorld({ still = false } = {}) {
 
   function size() {
     if (!host) return;
-    const r = { w: host.clientWidth || innerWidth, h: host.clientHeight || innerHeight };
-    if (r.w === W && r.h === H && canvas.dataset.k === String(resolution)) return;
-    W = r.w; H = r.h; aspect = W / H;
+    const r = { w: host.clientWidth || innerWidth, h: pinned || host.clientHeight || innerHeight };
+    if (!refit && r.w === W && r.h === H && canvas.dataset.k === String(resolution)) return;
+    refit = false;
+    W = r.w; H = r.h;
+    // the station is always composed for the header, whatever it is showing on right now
+    const view = document.querySelector('.station.is-current .hero-view');
+    headH = Math.min(H, (pinned ? landH : view?.clientHeight) || H); aspect = W / headH;
     canvas.dataset.k = String(resolution);
     // never shade more than about 3.2 million pixels, however big the screen
     const k = Math.min(q.dpr * resolution, Math.sqrt((small ? 1.3e6 : 3.2e6) / (W * H)));
@@ -212,11 +203,10 @@ export async function createWorld({ still = false } = {}) {
     renderer.setSize(w, h, false);
     lens.setSize(w, h);
     mirrorRT.setSize(Math.max(2, Math.round(w * q.mirror)), Math.max(2, Math.round(h * q.mirror)));
-    camera.aspect = aspect;
     Object.assign(base, pose(aspect));
     st.setPortrait(aspect < 1, 2 * (base.p.z - HALL.wallZ) * Math.tan((base.fov * Math.PI) / 360) * aspect);
     const reach = (base.p.z - st.signZ) * Math.tan((base.fov * Math.PI) / 360);
-    st.hangSign(base.p.y - 0.08 + reach * (1 - (2 * (BAR + 10)) / H));
+    st.hangSign(base.p.y - 0.08 + reach * (1 - (2 * (BAR + 10)) / headH));
   }
 
   /* ================================================================== */
@@ -226,10 +216,9 @@ export async function createWorld({ still = false } = {}) {
     S.time += dt;
     const t = S.time;
     let a = null;
-    if (S.departT >= 0) a = departure(S.departT);
-    else if (S.trainT >= 0) a = arrival(S.trainT);
+    if (S.passT >= 0) a = { x: PASS.from - train.noseX - stopX + PASS.v * S.passT, v: PASS.v, a: 0 };
     const v = a ? a.v : 0;
-    train.visible = !!a && a.x < 95;
+    train.visible = !!a;
     if (a) {
       // carbody on air springs: it dives under braking and rocks back when it stops
       body.pv += (-body.pitch * 70 - body.pv * 5.5 + a.a * 0.028) * dt;
@@ -239,7 +228,6 @@ export async function createWorld({ still = false } = {}) {
       train.position.set(stopX + a.x, body.y * 0.5, HALL.trackZ);
       train.rotation.z = body.pitch * 0.02;
       train.position.x += body.pitch * 0.9;
-      train.openDoors(S.doors);
     }
     const nose = train.position.x + train.noseX, tail = train.position.x + train.tailX;
 
@@ -333,7 +321,7 @@ export async function createWorld({ still = false } = {}) {
   function aim(m) {
     const t = S.time;
     pointer.x += (pointer.tx - pointer.x) * 0.05; pointer.y += (pointer.ty - pointer.y) * 0.05;
-    const drift = still ? 0 : 1 - Math.max(S.walk, S.inside);
+    const drift = still ? 0 : 1 - S.inside;
     eye.copy(base.p); look.copy(base.look);
     let fov = base.fov;
     // a held camera: slow weave, a breath, and it turns a little toward where you point
@@ -343,14 +331,8 @@ export async function createWorld({ still = false } = {}) {
     // the platform trembles as the train goes by
     const rumble = Math.min(1, Math.abs(m.v) / 18) * smooth(14, 2, Math.abs(Math.min(0, m.nose))) * (train.visible ? 1 : 0);
     eye.y += Math.sin(t * 61) * 0.0045 * rumble; eye.x += Math.sin(t * 47 + 1) * 0.0035 * rumble;
-    if (S.walk > 0) { // through the doors of the train in front of you
-      const w = S.walk, bob = Math.sin(w * Math.PI * 5) * 0.016 * Math.sin(w * Math.PI);
-      eye.lerp(V(0, 1.6 + bob, -1.25), w); eye.y += bob;
-      look.lerp(V(0, 1.5, -6), w);
-      fov = mix(fov, 58, w);
-    }
     if (S.inside > 0) { // from the car behind the platform
-      const w = S.inside, wide = aspect < 1 ? 74 : 57;
+      const w = S.inside, wide = W / H < 1 ? 74 : 57;
       eye.lerp(V(0, 1.5, 10.0), w);
       look.lerp(V(0, 1.32, -3.6), w);
       fov = mix(fov, wide, w * w);
@@ -361,7 +343,11 @@ export async function createWorld({ still = false } = {}) {
     } else camera.up.set(0, 1, 0);
     camera.position.copy(eye);
     camera.lookAt(look);
-    if (camera.fov !== fov || camera.userData.a !== aspect) { camera.fov = fov; camera.userData.a = aspect; camera.updateProjectionMatrix(); }
+    // A full-screen picture is the header with more platform floor under it, so the one turns into the other
+    // without a jump. Inside the car the lens takes the whole screen.
+    const part = mix(headH, H, S.inside);
+    camera.fov = fov; camera.aspect = W / part;
+    camera.setViewOffset(W, part, 0, 0, W, H);
     camera.updateMatrixWorld();
   }
 
@@ -374,7 +360,7 @@ export async function createWorld({ still = false } = {}) {
     renderer.shadowMap.autoUpdate = train.visible;
     if (needEnv) { photograph(); needEnv = false; }
     aim(m);
-    if (S.inside < 0.6 && S.walk < 0.7) mirror();
+    if (S.inside < 0.6) mirror();
     const fu = lens.film.material.uniforms;
     fu.uExposure.value = 1.15 * S.exposure * (1 - S.dim * 0.35); fu.uFlash.value = S.flash; fu.uDark.value = S.dark;
     const ride = S.riding > 0.5;
@@ -390,7 +376,7 @@ export async function createWorld({ still = false } = {}) {
     if (!visible || document.hidden || !host) { last = 0; return; }
     // while the page scrolls, the picture holds still and the page gets the whole frame
     if (!S.riding && now - scrolled < 140) { last = 0; return; }
-    const busy = S.riding || S.walk > 0 || (S.trainT >= 0 && S.trainT < 8) || S.departT >= 0;
+    const busy = S.riding || S.passT >= 0;
     // a header at rest only needs a gentle 30 frames a second
     if (!busy) { skipFrame = !skipFrame; if (skipFrame) return; }
     const raw = last ? (now - last) / 1000 : 1 / 60;
@@ -413,13 +399,13 @@ export async function createWorld({ still = false } = {}) {
   io.observe(canvas);
   if (!coarse && !still) window.addEventListener('pointermove', (e) => { pointer.tx = (e.clientX / innerWidth) * 2 - 1; pointer.ty = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; running = false; api.lost?.(); });
-  window.addEventListener('resize', () => { if (still) requestAnimationFrame(once); });
+  window.addEventListener('resize', () => { refit = true; if (still) requestAnimationFrame(once); });
 
   function dress(id) {
     if (skin?.id === id) return;
     skin = byId[id];
     st.setSkin(skin);
-    needEnv = true;
+    needEnv = refit = true;
   }
 
   const api = {
@@ -430,7 +416,7 @@ export async function createWorld({ still = false } = {}) {
       host = el;
       if (id) dress(id);
       el.prepend(canvas);
-      visible = true;
+      visible = refit = true;
       size();
       if (still) once(); else play();
     },
@@ -445,31 +431,30 @@ export async function createWorld({ still = false } = {}) {
       renderer.dispose();
       if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
-    board: (t) => st.setBoard(t),
+    /** Hold the picture at this height while its frame shrinks around it to `to`. 0 lets go. */
+    pin(h, to = 0) { pinned = h; landH = to; canvas.style.height = h ? `${h}px` : ''; refit = true; },
 
-    /** The train you came for. Returns a timeline; hooks fire at the moments sound and words need. */
-    arrive({ onArriving, onStop, onDoors, onInside, onReveal, onDone }) {
-      const A = ARRIVE.T;
-      return gsap.timeline({ onComplete: onDone })
-        .call(() => { st.setBoard('Arriving'); onArriving?.(); }, null, 0.01)
-        .fromTo(S, { trainT: 0 }, { trainT: A, duration: A, ease: 'none', immediateRender: false }, 0)
-        .to(S, { exposure: 0.8, duration: 1.6, ease: 'sine.inOut' }, A - 5.4)
-        .to(S, { exposure: 1, duration: 1.4, ease: 'sine.inOut' }, A - 2.6)
-        .call(() => { st.setBoard('Doors open'); onStop?.(); }, null, A + 0.1)
-        .call(() => onDoors?.(), null, A + 0.3)
-        .to(S, { doors: 1, duration: 0.95, ease: 'power2.inOut' }, A + 0.4)
-        .to(S, { walk: 1, duration: 1.75, ease: 'power2.inOut' }, A + 1.0)
-        .to(S, { flash: 2.1, duration: 0.55, ease: 'power2.in' }, A + 2.2)
-        .call(() => { S.walk = 0; S.doors = 0; S.departT = 0; S.trainT = -1; st.setBoard('Departing'); onInside?.(); }, null, A + 2.78)
-        .to(S, { flash: 0, duration: 0.95, ease: 'power2.out' }, A + 2.8)
-        .to(S, { departT: 4.2, duration: 3.4, ease: 'none' }, A + 2.8)
-        .call(() => onReveal?.(), null, A + 4.5)
-        .call(() => { S.departT = -1; S.trainT = -1; st.setBoard('1 min'); }, null, A + 6.2);
+    /** The opening: one train runs through, and when it has gone the name is on the wall. */
+    pass({ onStart, onReveal }) {
+      const wall = st.wallMat.userData.u.uPaint, long = train.noseX - train.tailX;
+      const at = (x) => (x - PASS.from) / PASS.v; // when the nose reaches x
+      const gone = at(long + 34);
+      return gsap.timeline()
+        .call(() => { st.setBoard('Arriving'); onStart?.(); }, null, 0.01)
+        .fromTo(S, { passT: 0 }, { passT: gone, duration: gone, ease: 'none', immediateRender: false }, 0)
+        .to(S, { exposure: 0.8, duration: 1.1, ease: 'sine.inOut' }, at(-34))
+        .to(S, { exposure: 1, duration: 0.9, ease: 'sine.inOut' }, at(long - 12))
+        .call(() => { wall.value = 1; }, null, at(long / 2)) // painted while the train hides the wall
+        .call(() => onReveal?.(), null, at(long + 7))
+        .call(() => { S.passT = -1; st.setBoard('1 min'); }, null, gone);
     },
+    /** Is the name on the wall? The opening starts without it. */
+    paint(on) { st.wallMat.userData.u.uPaint.value = on ? 1 : 0; needEnv = true; },
     /** Straight to a header: no train, camera on its mark */
     rest() {
       gsap.killTweensOf(S);
-      Object.assign(S, { trainT: -1, departT: -1, doors: 0, walk: 0, inside: 0, riding: 0, flash: 0, dark: 0, exposure: 1, dim: 0, rideS: 0 });
+      st.wallMat.userData.u.uPaint.value = 1;
+      Object.assign(S, { passT: -1, inside: 0, riding: 0, flash: 0, dark: 0, exposure: 1, dim: 0, rideS: 0 });
       train.visible = cabin.visible = tunnel.visible = false;
       st.setBoard('1 min');
       if (still) once();
@@ -480,7 +465,8 @@ export async function createWorld({ still = false } = {}) {
     ride(fromId, toId, { fromPlatform, onDoorsShut, onMove, swap, onArrive, onStep, onDone }) {
       gsap.killTweensOf(S);
       const LENGTH = HALL.half * 2 + tunnel.userData.LEN;
-      Object.assign(S, { D: LENGTH, rideS: 0, prevS: 0, riding: 1, cabinDoors: 1, trainT: -1, departT: -1, walk: 0, doors: 0, flash: 0, dim: 0, exposure: 1, inside: fromPlatform ? 0 : 1 });
+      Object.assign(S, { D: LENGTH, rideS: 0, prevS: 0, riding: 1, cabinDoors: 1, passT: -1, flash: 0, dim: 0, exposure: 1, inside: fromPlatform ? 0 : 1 });
+      st.wallMat.userData.u.uPaint.value = 1;
       dress(fromId);
       let turned = false;
       const o = { s: 0 };
@@ -531,7 +517,7 @@ export async function createWorld({ still = false } = {}) {
   lens.shoot(scene, camera, { shift: 0.1, train: [-40, 40] });
   culled.forEach((o) => { o.frustumCulled = true; });
   train.visible = cabin.visible = tunnel.visible = false;
-  W = H = 0;
+  W = H = 0; refit = true;
   // the other stations' names and posters follow when the page is quiet
   const quiet = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   const queue = ['social', 'art', 'contact', 'case-studies', 'projects'];

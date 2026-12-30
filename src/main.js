@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { stations } from './data.js';
 import { runIntro } from './intro.js';
-import { worldReady, headerWorld, whenFlat } from './subway.js';
+import { worldReady, world3D, headerWorld, whenFlat } from './subway.js';
 import { ride, isRiding, skipRide, ridingTo } from './ride.js';
 import { sound } from './audio.js';
 import { startLiveStats } from './stats.js';
@@ -17,7 +17,6 @@ gsap.registerPlugin(ScrollTrigger);
 const html = document.documentElement;
 const byId = Object.fromEntries(stations.map((s) => [s.id, s]));
 const bar = document.getElementById('bar');
-const homeHero = document.getElementById('hero-home');
 const announcer = document.getElementById('announcer');
 
 let current = 'home';
@@ -87,7 +86,7 @@ function arrive(id) {
 let rising = null;
 function revealHero(id) {
   const el = document.getElementById(id);
-  if (!reduced.matches) {
+  if (!reduced.matches && !world3D.live) { // in 3D the picture itself draws up (landWorld)
     rising?.progress(1).kill();
     rising = gsap.from(el.querySelector('.hero-foot'), { yPercent: 100, duration: 0.9, ease: 'expo.out', clearProps: 'transform' });
   }
@@ -198,7 +197,8 @@ window.addEventListener('resize', () => {
 if (!hashIsValid()) history.replaceState(null, '', '#/');
 const start = idFromHash();
 document.fonts?.ready.then(() => { sizeLines(document.getElementById(current)); ScrollTrigger.refresh(); });
-enableLineMaps();
+const testSite = html.hasAttribute('data-lab') || /[?&]lab\b/.test(location.search);
+if (testSite) enableLineMaps(); // the drawn line is one of the looks there
 
 /* The opening ride. Nothing behind it can be reached until you step off */
 function opening() {
@@ -208,7 +208,6 @@ function opening() {
   lenis?.stop();
   intro = runIntro({
     ready: worldReady,
-    hero: homeHero,
     onBoarded: ({ rolling }) => {
       intro = null;
       lenis?.start();
@@ -220,6 +219,7 @@ function opening() {
   });
 }
 whenFlat(() => intro?.toFlat());
+window.addEventListener('landed', () => { ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); });
 
 if (html.classList.contains('is-intro') && start === 'home') opening();
 else {
@@ -231,4 +231,4 @@ else {
 }
 
 /* The test site: the same page with a panel of things to try (see lab.js) */
-if (html.hasAttribute('data-lab') || /[?&]lab\b/.test(location.search)) import('./lab.js').then((m) => m.openLab({ refresh: () => { sizeLines(); ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); } }));
+if (testSite) import('./lab.js').then((m) => m.openLab({ refresh: () => { sizeLines(); ScrollTrigger.refresh(); lenis?.resize(); revealVisible(); } }));

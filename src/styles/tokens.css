@@ -1,31 +1,26 @@
-/* The whole system. One typeface, one line colour, one tint per station. Change it here, or try it in /lab.html first. */
+/* The whole system. One typeface, one line colour, warm paper, black ink. Change it here, or try it in /lab.html first. */
 :root {
-  --paper: #ffffff;
-  --panel: #f4f3f0;     /* quiet blocks */
+  --paper: #f6f2ea;
+  --panel: #ebe5d9;     /* quiet blocks */
   --ink: #161616;
   --soft: #5d5b57;      /* second voice */
-  --rule: #dcdad5;
+  --rule: #d9d1c1;
   --yellow: #ffc72c;    /* the line: always yellow, everywhere */
   --enamel: #111112;    /* signs */
-  --tint: #161616;      /* the station's own colour: its name, its numbers, its links */
+  --tint: var(--ink);   /* numbers and links. The station's own colour is on its wall */
 
   --t-hero: clamp(36px, 5vw, 68px);
-  --t-h2: clamp(30px, 3.4vw, 46px);
-  --t-h3: 22px;
+  --t-h2: clamp(34px, 4.2vw, 60px);
+  --t-h3: 24px;
   --t-body: 18px;
   --t-small: 16px;
-  --w-head: 600;
+  --w-head: 400;
 
   --m: clamp(20px, 5vw, 80px);
   --gap: clamp(16px, 2.4vw, 32px);
-  --sec: clamp(72px, 10vw, 144px);
+  --sec: clamp(72px, 9vw, 128px);
   --max: 1240px;
   --r: 6px;
   --bar-h: 64px;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-[data-station='social'] { --tint: #b3242b; }
-[data-station='case-studies'] { --tint: #1d6b45; }
-[data-station='projects'] { --tint: #1f4fa3; }
-[data-station='art'] { --tint: #8a2a6b; }
-[data-station='contact'] { --tint: #b84a16; }

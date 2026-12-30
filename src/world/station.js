@@ -25,7 +25,7 @@ function wallMaterial(maps, tex) {
   const u = {
     uWall: { value: srgb('#dcd8dc') }, uTrim: { value: srgb('#1c1c1e') }, uInk: { value: srgb('#1c1c1e') },
     uName: { value: null }, uRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-    uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: HALL.trimLow },
+    uPaint: { value: 1 }, uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: HALL.trimLow },
   };
   const m = new THREE.MeshStandardMaterial({ normalMap: maps.normal, roughness: 0.1, metalness: 0, envMapIntensity: 1.5 });
   m.normalScale.set(0.3, 0.3);
@@ -35,10 +35,10 @@ function wallMaterial(maps, tex) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vAt;
-      uniform vec3 uWall, uTrim, uInk; uniform sampler2D uName, uInfo, uGrime; uniform vec4 uRect; uniform float uTrimLow;
+      uniform vec3 uWall, uTrim, uInk; uniform sampler2D uName, uInfo, uGrime; uniform vec4 uRect; uniform float uTrimLow, uPaint;
       float paint(vec2 p) {
         vec2 q = (p - uRect.xy) / uRect.zw;
-        return (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) ? 0. : texture2D(uName, q).r;
+        return (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) ? 0. : texture2D(uName, q).r * uPaint;
       }`)
       .replace('#include <map_fragment>', `
         vec4 tileInfo = texture2D(uInfo, vNormalMapUv);

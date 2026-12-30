@@ -44,35 +44,32 @@ h1:focus { outline: none; box-shadow: none; }
 .bullet { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--yellow); color: #161616; font-weight: 700; font-size: 17px; line-height: 1; flex: none; }
 
 /* ---------------- The bar: the platform's overhead sign ---------------- */
-.bar { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--bar-h); display: flex; align-items: center; gap: 24px; padding: 0 var(--m); color: #fff; background: var(--enamel); }
+.bar { position: fixed; inset: 0 0 auto; z-index: 40; height: var(--bar-h); display: flex; align-items: center; gap: 24px; padding: 0 var(--m); color: var(--ink); background: var(--paper); border-bottom: 1px solid var(--rule); opacity: .999; }
+/* .999: behind a fully solid bar Chrome skips the covered strip of the 3D picture, and can skip it at the wrong end */
 .is-intro .bar { visibility: hidden; transform: translateY(-100%); }
 .js:not(.is-intro) .bar { transition: transform 600ms var(--ease); }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 19px; letter-spacing: -.01em; text-decoration: none; }
 .linemap { margin-inline: auto; align-self: stretch; }
-/* every stop sits on one yellow line; you are the white one */
-.linemap ol { position: relative; display: flex; height: 100%; }
-.linemap ol::before { content: ''; position: absolute; left: var(--end, 48px); right: var(--end, 48px); bottom: 12px; height: 4px; background: var(--yellow); }
+.linemap ol { display: flex; height: 100%; }
 .linemap li { display: flex; }
-.linemap a { position: relative; display: flex; align-items: flex-start; padding: 13px 20px 0; font-size: var(--t-small); font-weight: 500; text-decoration: none; color: #cfcdc8; transition: color 160ms; }
-.linemap a::after { content: ''; position: absolute; left: 50%; bottom: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 0 #fff; transition: background-color 220ms, transform 300ms var(--ease); }
-.linemap a[aria-current='page'] { color: #fff; }
-.linemap a[aria-current='page']::after { background: var(--enamel); border: 3.5px solid #fff; transform: scale(1.35); }
+.linemap a { display: flex; align-items: center; padding: 0 16px; font-size: var(--t-small); text-decoration: none; color: var(--soft); transition: color 160ms; }
+/* you are here: the platform edge */
+.linemap a[aria-current='page'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -4px var(--yellow); }
 .bar-tools { display: flex; align-items: center; gap: 6px; }
 .sound { width: 44px; height: 44px; display: grid; place-items: center; }
 .sound .i { width: 22px; height: 22px; }
 .sound[aria-pressed='true'] .i-off, .sound[aria-pressed='false'] .i-on { display: none; }
 .bar-hire { min-height: 40px; padding: 0 16px; }
 .stops-toggle { display: none; min-height: 44px; padding: 0 0 0 12px; font-weight: 600; font-size: var(--t-small); }
-.bar :focus-visible { outline-color: #fff; }
-@media (hover: hover) and (pointer: fine) { .linemap a:hover { color: #fff; } .linemap a:hover::after { transform: scale(1.35); } }
+@media (hover: hover) and (pointer: fine) { .linemap a:hover { color: var(--ink); } }
 
-.stops-sheet { position: fixed; inset: var(--bar-h) 0 0; z-index: 39; padding: 24px var(--m) 32px; background: var(--enamel); color: #fff; overflow-y: auto; }
+.stops-sheet { position: fixed; inset: var(--bar-h) 0 0; z-index: 39; padding: 24px var(--m) 32px; background: var(--paper); color: var(--ink); overflow-y: auto; }
 .stops-sheet[hidden] { display: none; }
 .stops-sheet ol { position: relative; margin-bottom: 28px; }
 .stops-sheet ol::before { content: ''; position: absolute; left: 9px; top: 34px; bottom: 34px; width: 4px; background: var(--yellow); }
-.stops-sheet li a { position: relative; display: block; padding: 14px 0 14px 44px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; text-decoration: none; }
+.stops-sheet li a { position: relative; display: block; padding: 14px 0 14px 44px; font-size: 30px; font-weight: 400; letter-spacing: -.02em; line-height: 1.3; text-decoration: none; }
 .stops-sheet li a::before { content: ''; position: absolute; left: 3px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--yellow); }
-.stops-sheet li a[aria-current='page']::before { background: var(--enamel); border: 4px solid #fff; transform: scale(1.4); }
+.stops-sheet li a[aria-current='page']::before { background: var(--paper); border: 4px solid var(--ink); transform: scale(1.4); }
 .stops-sheet .btn { width: 100%; }
 @media (max-width: 980px) { .linemap { display: none; } .bar-tools { margin-left: auto; } .stops-toggle { display: inline-flex; align-items: center; } }
 

@@ -24,8 +24,8 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - `/lab.html` is the test site. It is generated from `index.html` by `vite.config.js`, so it never drifts. `src/lab.js` holds the
   options and looks, `src/styles/lab.css` what each does (`data-lab-*` on `<html>`). To make an option live, move its CSS into the real stylesheets
 - `src/main.js`: boot, hash router, Lenis, hero entrances
-- `src/intro.js`: the opening. You stand on the platform, choose sound or no sound, the train comes in, you step aboard, and as it
-  pulls out there is the name on the wall. Always has a Skip
+- `src/intro.js`: the opening. You stand on the platform, choose sound or no sound, one train runs through, and the name is on the
+  wall behind it. No doors here: doors and the door chime belong to rides, so nothing plays twice. Always has a Skip
 - `src/ride.js`: every trip between stations is by subway (doors, tunnel, doors)
 - `src/subway.js`: the only door between the page and the 3D. `giveUp()` closes it for good and the page uses still pictures
   (no WebGL 2, software rendering, failed download, lost graphics card). Any new 3D feature needs its flat twin
@@ -42,7 +42,11 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
 - No people in the 3D world: they were tried and removed on request
 
 ## Design rules
-- One system for every station (`src/styles/tokens.css`): Jost only, white page, black bar, TTC yellow, one accent per station (`--tint`)
+- One system for every station (`src/styles/tokens.css`): Jost only, light headlines, warm paper page and bar, black ink, TTC yellow
+  for "you are here" and Hire Liam. The station's own colour is only on its 3D wall
+- The station picture has its own frame (`.hero-view`); the text sits under it (`.hero-foot`), never over it. `landWorld()` in
+  `src/subway.js` draws the full-screen picture up into that frame after the opening and each ride
+- Home starts with experience, as a plain list: a recruiter should get it in a minute
 - Plain white tile and simple type; no shine, no per-station styles, no eyebrows, no monospace, no shadows at rest
 - Station names are each station's `h1`; section titles are `h2`
 - `node .devin/skills/taste-skill/scripts/lint.mjs index.html src`: focus rings, inset button outlines, list rules and the test
@@ -51,12 +55,17 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
   and strip `failIfMajorPerformanceCaveat` in an init script
 
 ## Live counts
-- `scripts/fetch-stats.mjs` reads public pages: Instagram followers (both accounts) and reel likes from share tags,
-  YouTube subscribers and video views (RSS + channel page, or the Data API with `YOUTUBE_API_KEY`). LinkedIn and TikTok
-  block automated reads, so LinkedIn (and the 50,000+ Monumental views) are set by hand in `MANUAL` in that script.
+- `scripts/collect-stats.mjs` reads public pages: Instagram (followers, likes on each reel), TikTok (likes), YouTube (views, or
+  the Data API with `YOUTUBE_API_KEY`). LinkedIn and the 50,000+ Monumental views are set by hand in `MANUAL` there.
   A failed source keeps its last good number.
-- `.github/workflows/stats.yml` runs it every 30 minutes and commits `public/stats.json` when numbers change.
-- `src/stats.js` loads `/stats.json` on page load and every 5 minutes; any element with `data-stat="path.in.json"` rolls to the new value.
+- `api/stats.js` (Vercel function) runs it when someone visits, kept for ten minutes. This is what makes the numbers live
+- `.github/workflows/stats.yml` saves `public/stats.json` as the backup. It asks for every 30 minutes; GitHub really runs it a few times a day
+- `vite.config.js` writes the saved numbers into the page at build. `src/stats.js` then takes the newest answer; any element with
+  `data-stat="path.in.json"` rolls to it
+- Lead with likes and views, not follower counts: they are the stronger numbers
+
+## Sound
+- `python scripts/announcements.py`: the station announcements, in the TTC's wording ("The next station is, Art. Art station.")
 
 ## Facts on the page
 All facts come from Liam's LinkedIn, Instagram, YouTube, CIP, TRCA and Monumental pages (October 2026).

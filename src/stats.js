@@ -1,11 +1,10 @@
 import gsap from 'gsap';
 import { reduced } from './content.js';
 
-// Live counts: public/stats.json is refreshed on a schedule (scripts/fetch-stats.mjs, run by the
-// GitHub Action in .github/workflows/stats.yml). The page reads it on load and every few minutes,
-// and rolls each number to its new value. Without the file, the numbers written in the HTML stay.
+// Live counts. The page starts from the numbers it was built with, then asks api/stats.js, which reads the sources
+// themselves. If that is not there, it uses the copy the GitHub bot saves a few times a day. Each number rolls to its new value.
 const POLL_MS = 5 * 60 * 1000;
-let last = null;
+let last = __STATS__; // set by vite.config.js from public/stats.json
 
 const pick = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
 const fmt = (n) => Number(n).toLocaleString('en-CA');
@@ -51,20 +50,25 @@ export function applyStats(scope = document) {
   paintUpdated();
 }
 
-// The Action commits fresh counts to GitHub every 30 minutes; the copy deployed with the site is only as new as
-// the last deploy. Read both and keep whichever was updated more recently.
-const SOURCES = ['https://raw.githubusercontent.com/VuMadeIt/urbanplanningportfolio/main/public/stats.json', '/stats.json'];
+// Read all of them and keep whichever was updated most recently
+const SOURCES = ['/api/stats', 'https://raw.githubusercontent.com/VuMadeIt/urbanplanningportfolio/main/public/stats.json', '/stats.json'];
 const fetchStats = (url) => fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : null)).then((d) => (d && typeof d === 'object' ? d : null)).catch(() => null);
 
 async function load() {
-  const found = (await Promise.all(SOURCES.map(fetchStats))).filter(Boolean);
-  if (!found.length) return; // offline or no file: the numbers in the HTML stand
-  last = found.sort((a, b) => new Date(b.updated || 0) - new Date(a.updated || 0))[0];
-  applyStats();
+  // whichever answers first shows first; a newer one replaces it. The live one can take a few seconds
+  await Promise.all(SOURCES.map(async (url) => {
+    const d = await fetchStats(url);
+    if (!d?.totals || new Date(d.updated || 0) <= new Date(last?.updated || 0)) return;
+    // a copy without TikTok (that source can refuse) keeps the TikTok number already on the page
+    const tiktok = d.tiktok || last?.tiktok, reels = Object.values(d.reels || {}).reduce((a, r) => a + (r?.likes || 0), 0);
+    last = { ...d, tiktok, instagram: { ...d.instagram, likes: reels }, totals: { ...d.totals, likes: reels + (tiktok?.likes || 0) } };
+    applyStats();
+  }));
 }
 
 export function startLiveStats() {
+  applyStats();
   load();
   setInterval(() => { if (!document.hidden) load(); }, POLL_MS);
   setInterval(paintUpdated, 60 * 1000);

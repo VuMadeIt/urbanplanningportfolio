@@ -9,7 +9,8 @@
       "followers": 457,
       "following": 770,
       "posts": 70
-    }
+    },
+    "likes": 6624
   },
   "reels": {
     "DcOkmuiymGW": {
@@ -77,13 +78,20 @@
     "note": "From his Monumental role on LinkedIn"
   },
   "totals": {
+    "likes": 20247,
     "followers": 2448
   },
-  "updated": "2026-12-30T19:48:05.004Z",
+  "updated": "2026-12-30T21:51:50.139Z",
   "ok": {
+    "reels": 0,
+    "youtube": false,
+    "tiktok": true,
     "instagram:liamvutoronto": false,
-    "instagram:liamvuart": false,
-    "reels": 11,
-    "youtube": true
+    "instagram:liamvuart": false
+  },
+  "tiktok": {
+    "likes": 13623,
+    "followers": 376,
+    "videos": 12
   }
 }

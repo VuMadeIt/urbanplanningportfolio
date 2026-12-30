@@ -16,7 +16,21 @@ const lab = () => {
   };
 };
 
+// The page is built with the latest saved counts in it, so nobody ever sees old numbers, even without JavaScript.
+const counts = () => JSON.parse(readFileSync('public/stats.json', 'utf8'));
+const bake = () => ({
+  name: 'bake-counts',
+  transformIndexHtml(html) {
+    const now = counts();
+    return html.replace(/(<span[^>]*data-stat="([^"]+)"[^>]*>)[\d,]+(?=<\/span>)/g, (all, tag, path) => {
+      const v = path.split('.').reduce((o, k) => o?.[k], now);
+      return Number.isFinite(v) ? tag.replace(/data-count="\d+"/, `data-count="${v}"`) + v.toLocaleString('en-CA') : all;
+    });
+  },
+});
+
 export default defineConfig({
-  plugins: [lab()],
+  define: { __STATS__: JSON.stringify(counts()) },
+  plugins: [bake(), lab()],
   build: { chunkSizeWarningLimit: 900, rollupOptions: { input: { index: 'index.html', resume: 'resume.html' } } },
 });
