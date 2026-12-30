@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { cabFace, panelNormal, trainDecals, image } from './textures.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { cabFace, panelNormal, trainDecals, image, velour, peelNormal, fleckFloor } from './textures.js';
 
 /**
  * A Toronto Rocket, in metres: stainless body, open gangways, four double doors a side, red seats, and a
@@ -51,6 +52,7 @@ class Kit {
   }
   build(mats, group = new THREE.Group(), { cast = true } = {}) {
     for (const [name, geos] of Object.entries(this.parts)) {
+      if (['cream', 'ceiling', 'rubberFloor'].includes(name)) geos.forEach((g) => grain(g, 1.25));
       const m = new THREE.Mesh(mergeGeometries(geos), mats[name]);
       m.castShadow = cast && !['glass', 'strip', 'decal', 'cards'].includes(name);
       m.receiveShadow = false;
@@ -66,6 +68,18 @@ function grain(geo, k = 0.5) {
   const p = geo.attributes.position, u = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * k, (p.getY(i) + p.getZ(i)) * k);
   return geo;
+}
+
+/** A cushion with soft edges, its cloth laid on in metres from whichever side it faces */
+function cushion(w, h, d, x) {
+  const g = new RoundedBoxGeometry(w, h, d, 3, Math.min(h, d) * 0.42);
+  const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)), nz = Math.abs(n.getZ(i));
+    if (nx > ny && nx > nz) u.setXY(i, p.getZ(i) * 2, p.getY(i) * 2);
+    else u.setXY(i, (p.getX(i) + x) * 2, (ny > nz ? p.getZ(i) : p.getY(i)) * 2 + x);
+  }
+  return g;
 }
 
 function carBody() {
@@ -108,37 +122,45 @@ function carBody() {
 
     // inside: cards of Liam's work, light strip, seats, poles, glass by the doors
     // Each card is one cell of cards.webp (two columns, four rows), at its own 3.2 : 1 shape: never stretched.
-    for (let i = 0; i < 18; i++) {
+    // Four to every door, so the grab poles stand in the gaps between them.
+    for (let i = 0; i < 16; i++) {
       const n = (i * 3 + (side > 0 ? 0 : 5)) % 8, c = n % 2, r = Math.floor(n / 2);
-      k.card('cards', 1.152, 0.36, -10.37 + i * 1.22, 2.12, z - side * 0.3, side > 0 ? Math.PI : 0, [c / 2, 1 - (r + 1) / 4, (c + 1) / 2, 1 - r / 4], 0.55);
+      k.card('cards', 1.216, 0.38, -10.125 + i * 1.35, 2.12, z - side * 0.3, side > 0 ? Math.PI : 0, [c / 2, 1 - (r + 1) / 4, (c + 1) / 2, 1 - r / 4], 0.55);
     }
-    k.box('cream', L, 0.4, 0.02, 0, 2.13, z - side * 0.275, -side * 0.55);
+    k.box('cream', L, 0.42, 0.02, 0, 2.125, z - side * 0.28, -side * 0.55);
     k.box('strip', L - 0.6, 0.05, 0.24, 0, 2.31, side * 0.86);
     for (const [x, w] of WINDOWS) {
       if (w < 2) continue;
       for (let i = 0; i < 4; i++) {
-        const sx = x - w / 2 + 0.29 + i * 0.575;
-        k.box('seat', 0.565, 0.07, 0.42, sx, 0.46, z - side * 0.42);
-        k.box('seat', 0.565, 0.48, 0.05, sx, 0.72, z - side * 0.2, side * 0.12);
+        const sx = x + (i - 1.5) * 0.61;
+        // velour cushions in a moulded grey shell, clear of the wall and the window frame behind
+        k.add('seat', cushion(0.58, 0.085, 0.42, sx), sx, 0.462, z - side * 0.49);
+        k.add('seat', cushion(0.58, 0.46, 0.075, sx), sx, 0.725, z - side * 0.275, 0, side * 0.12);
+        k.box('shell', 0.605, 0.035, 0.44, sx, 0.408, z - side * 0.48);
+        k.box('shell', 0.605, 0.53, 0.03, sx, 0.725, z - side * 0.242, side * 0.12);
       }
-      k.box('cream', w, 0.4, 0.3, x, 0.2, z - side * 0.36);
+      k.box('cream', 2.44, 0.39, 0.3, x, 0.195, z - side * 0.42);
+      // a glass screen at each end of the bench, held by a pole from floor to ceiling, and a rail between the poles
       for (const e of [-1, 1]) {
-        k.rod('red', 0.017, 1.55, x + e * (w / 2 + 0.16), 1.45, z - side * 0.62, 'y', -side * 0.22);
-        k.rod('chrome', 0.017, 0.62, x + e * (w / 2 + 0.16), 0.52, z - side * 0.46);
-        k.add('glassPane', new THREE.PlaneGeometry(0.42, 0.72), x + e * (w / 2 + 0.16), 1.0, z - side * 0.4, Math.PI / 2);
+        const at = x + e * 1.48;
+        k.rod('red', 0.017, 2.33, at, 1.165, z - side * 0.57);
+        k.add('glassPane', new THREE.PlaneGeometry(0.38, 0.94), at, 0.95, z - side * 0.365, Math.PI / 2);
+        for (const y of [0.48, 1.42]) k.rod('steelDark', 0.011, 0.38, at, y, z - side * 0.365, 'z');
+        k.rod('steelDark', 0.011, 0.96, at, 0.95, z - side * 0.175);
       }
-      k.rod('chrome', 0.017, w + 0.3, x, 2.02, z - side * 0.62, 'x');
+      k.rod('red', 0.014, 2.96, x, 1.86, z - side * 0.57, 'x');
     }
   }
   k.box('steel', L, 0.03, 1.86, 0, sideTop + 0.49, 0);
   k.box('ceiling', L, 0.02, 1.5, 0, 2.36, 0);
-  k.box('ceiling', L, 0.02, 0.5, 0, 2.29, 1.22, -0.35);
-  k.box('ceiling', L, 0.02, 0.5, 0, 2.29, -1.22, 0.35);
+  // the coves come down to the top of the cards
+  for (const s of [1, -1]) k.box('ceiling', L, 0.02, 0.43, 0, 2.335, s * 0.945, s * 0.127);
   k.box('rubberFloor', L, 0.05, HALF * 2 - 0.1, 0, -0.03, 0);
   k.box('red', L, 0.004, 0.07, 0, 0.0, 0);
   k.rod('chrome', 0.017, L, 0, 2.14, 0, 'x');
   for (let x = -10.8; x < 11; x += 1.35) {
-    k.add('red', new THREE.TorusGeometry(0.075, 0.013, 6, 12), x, 2.02, 0, Math.PI / 2);
+    k.box('shell', 0.034, 0.1, 0.012, x, 2.1, 0);
+    k.add('red', new THREE.TorusGeometry(0.066, 0.011, 8, 24), x, 1.99, 0);
   }
   // the open end: gangway bellows
   for (const e of [-1, 1]) {
@@ -202,21 +224,48 @@ export async function makeTrain(tex) {
   const dents = panelNormal();
   dents.repeat.set(0.16, 0.9);
   const std = (o) => new THREE.MeshStandardMaterial(o);
-  // the inside is lit by its own strips: a little of each surface's colour is baked in as glow
-  const lit = (color, glow, o = {}) => std({ color, emissive: color, emissiveIntensity: glow, roughness: 0.62, ...o });
+  // the inside is lit by its own strips: a little of each surface's colour is baked in as glow.
+  // `shade` is GLSL for how much of that light reaches a point (p: metres from the middle of the car)
+  const lit = (color, glow, o = {}, shade = '1.') => {
+    const m = std({ color, emissive: color, emissiveIntensity: glow, roughness: 0.62, ...o });
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCar;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCar = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCar;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          vec3 p = vec3(vCar.x, vCar.y, abs(vCar.z));
+          float reach = ${shade};
+          diffuseColor.rgb *= reach;`)
+        .replace('#include <emissivemap_fragment>', `
+          totalEmissiveRadiance *= reach;
+          #ifdef USE_MAP
+            totalEmissiveRadiance *= sampledDiffuseColor.rgb;
+          #endif
+          #ifdef FUZZ
+          { // pile catches the light at its tips, most of all where you look along it
+            float edge = pow(1. - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0., 1.), 2.2);
+            totalEmissiveRadiance += vec3(.95, .3, .26) * edge * reach * sampledDiffuseColor.r * .8;
+          }
+          #endif`);
+    };
+    m.customProgramCacheKey = () => shade + (o.defines ? 'f' : '');
+    return m;
+  };
+  const cloth = velour(), peel = peelNormal(), fleck = fleckFloor();
   const mats = {
     steel: std({ map: tex.steel, roughnessMap: tex.steelRough, normalMap: dents, normalScale: new THREE.Vector2(0.5, 0.16), color: new THREE.Color(1.85, 1.82, 1.74), metalness: 0.42, roughness: 0.5, envMapIntensity: 3 }),
     steelDark: std({ color: 0x85888b, metalness: 0.7, roughness: 0.42, envMapIntensity: 1.8 }),
     rubber: std({ color: 0x0d0e0f, roughness: 0.7 }),
     glass: std({ color: 0x0b1013, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.1, envMapIntensity: 1.6 }),
-    glassPane: std({ color: 0xbfe0d4, transparent: true, opacity: 0.22, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }),
-    cream: lit(0xd2d0c8, 0.12),
-    ceiling: lit(0xcfcec8, 0.1),
+    glassPane: std({ color: 0xcfe0dc, transparent: true, opacity: 0.16, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    cream: lit(0xdedcd6, 0.17, { normalMap: peel, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.42 }, 'mix(.42, 1., smoothstep(-.05, .75, p.y)) * mix(1., .72, smoothstep(1.7, 1.98, p.y) * step(p.y, 2.0))'),
+    ceiling: lit(0xd6d5cf, 0.14, { normalMap: peel, normalScale: new THREE.Vector2(0.25, 0.25), roughness: 0.5 }, 'mix(1., .7, smoothstep(.7, .05, p.z))'),
     strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.36) }),
-    seat: lit(0xa8141c, 0.3, { roughness: 0.5 }),
+    seat: lit(0xc4161f, 0.24, { map: cloth.map, normalMap: cloth.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 1, envMapIntensity: 0.25, defines: { STANDARD: '', FUZZ: '' } },
+      'mix(.38, 1., smoothstep(.0, .2, length(vec2(p.z - 1.21, p.y - .5)))) * mix(.45, 1., smoothstep(.41, .47, p.y))'),
+    shell: lit(0x6f7174, 0.1, { roughness: 0.45, metalness: 0.2 }),
     red: lit(0xb0161c, 0.3, { roughness: 0.35 }),
     chrome: std({ color: 0xd6d8da, metalness: 1, roughness: 0.24, emissive: 0x3a3a38 }),
-    rubberFloor: lit(0x74757a, 0.22, { roughness: 0.5 }),
+    rubberFloor: lit(0x8c8d92, 0.2, { map: fleck, roughness: 0.46 }, 'mix(1., .5, smoothstep(.75, 1.4, p.z))'),
     cards: std({ map: cards, emissiveMap: cards, emissive: 0xffffff, emissiveIntensity: 0.3, roughness: 0.75, envMapIntensity: 0.3 }),
     decal: std({ map: decals, emissiveMap: decals, emissive: 0xffffff, emissiveIntensity: 0.32, transparent: true, alphaTest: 0.3, roughness: 0.5 }),
     under: std({ color: 0x141414, roughness: 0.85, metalness: 0.3 }),

@@ -39,6 +39,9 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
   Rerun after any change to the station or posters
 - `node scripts/ad-cards/render.mjs`: `public/world/cards.webp`, the ads above the windows. Slots are 3.2:1. Only use pictures
   that are naturally long; never stretch
+- In the car (`src/world/train.js`): four ad cards to every door, and the grab poles stand in the gaps between them. Keep it that
+  way, or poles cut through the ads. Seats, rails and glass must stay clear of the wall panel (1.36 m from the middle)
+- Touch screens: the station stops drawing nine seconds after the last touch (`calm` in `src/world/index.js`)
 - No people in the 3D world: they were tried and removed on request
 
 ## Design rules

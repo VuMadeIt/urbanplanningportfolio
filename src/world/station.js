@@ -28,7 +28,7 @@ function wallMaterial(maps, tex) {
     uPaint: { value: 1 }, uInfo: { value: maps.info }, uGrime: { value: tex.terrazzoRough }, uTrimLow: { value: HALL.trimLow },
   };
   const m = new THREE.MeshStandardMaterial({ normalMap: maps.normal, roughness: 0.1, metalness: 0, envMapIntensity: 1.5 });
-  m.normalScale.set(0.3, 0.3);
+  m.normalScale.set(0.42, 0.42);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
@@ -50,7 +50,8 @@ function wallMaterial(maps, tex) {
         vec3 c = mix(uWall, uTrim, trim) * (.97 + .05 * tileInfo.r);
         c = mix(c, uInk * (.9 + .2 * tileInfo.r), ink);
         c = mix(c, mix(vec3(.44, .43, .41), uTrim * .55, trim), tileInfo.g * .8);
-        c *= mix(1., .96, smoothstep(.25, .6, grime)) * mix(1., .55, low);
+        c *= mix(1., .96, smoothstep(.25, .6, grime)) * mix(1., .5, low);
+        c *= mix(1., .8, smoothstep(.34, 0., abs(vAt.y - uTrimLow - .02)) * step(vAt.y, uTrimLow));   // the trim shades the first row
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', `
         float roughnessFactor = roughness + ink * .5 + tileInfo.g * .6 + smoothstep(.25, .7, grime) * .16 + low * .25;`)
@@ -183,7 +184,7 @@ export async function makeStation(tex) {
     mesh(g, pipe, 0, y, z);
   }
   const tubes = [];
-  const tubeColor = new THREE.Color(1, 0.955, 0.86);
+  const tubeColor = new THREE.Color(1, 0.968, 0.905);
   const fixture = std({ color: 0xb9b9b4, roughness: 0.45, metalness: 0.2, emissive: 0x4a4740 });
   const tubeGeo = new THREE.CapsuleGeometry(0.026, 1.62, 4, 8); tubeGeo.rotateZ(Math.PI / 2);
   for (const z of [0.42, 5.4]) {

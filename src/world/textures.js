@@ -128,6 +128,62 @@ export function panelNormal() {
   return normalsFrom(height, W, H, 6.0);
 }
 
+/** The seats' red velour: a short pile that was brushed every which way by whoever sat there last. Half a metre square. */
+export function velour() {
+  const N = 512, rnd = random(6026);
+  const map = canvasTexture(N, N, (x) => {
+    x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, N, N);
+    // where the pile leans toward you it is dark, away from you it is light
+    for (let i = 0; i < 46; i++) {
+      const cx = rnd() * N, cy = rnd() * N, r = 50 + rnd() * 90, light = rnd() > 0.4, a = (light ? 0.07 : 0.035) + rnd() * 0.06;
+      for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
+        const g = x.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, r);
+        g.addColorStop(0, light ? `rgba(255,255,255,${a})` : `rgba(40,40,40,${a})`);
+        g.addColorStop(1, light ? 'rgba(255,255,255,0)' : 'rgba(40,40,40,0)');
+        x.fillStyle = g; x.fillRect(cx + ox - r, cy + oy - r, r * 2, r * 2);
+      }
+    }
+    // the fibres themselves, a few millimetres long
+    x.lineWidth = 1.3; x.lineCap = 'round';
+    for (let k = 0; k < 8; k++) {
+      x.strokeStyle = k % 2 ? `rgba(255,255,255,${0.16 + k * 0.03})` : `rgba(20,20,20,${0.14 + k * 0.03})`;
+      x.beginPath();
+      for (let i = 0; i < 2600; i++) {
+        const a = 1.57 + (rnd() - 0.5) * 2.2, l = 2 + rnd() * 4, px = rnd() * N, py = rnd() * N;
+        x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l);
+      }
+      x.stroke();
+    }
+  }, { repeat: true });
+  const px = map.image.getContext('2d').getImageData(0, 0, N, N).data, height = new Float32Array(N * N);
+  for (let i = 0; i < height.length; i++) height[i] = px[i * 4] / 255;
+  return { map, normal: normalsFrom(height, N, N, 2.2) };
+}
+
+/** Moulded panels have a faint orange-peel skin; it is what breaks up the light on them. */
+export function peelNormal() {
+  const N = 256, rnd = random(311), height = new Float32Array(N * N);
+  const waves = Array.from({ length: 26 }, () => ({ a: Math.round((rnd() - 0.5) * 56), b: Math.round((rnd() - 0.5) * 56), p: rnd() * 6.28 }));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0;
+    for (const w of waves) v += Math.sin(((x * w.a + y * w.b) / N) * 6.2832 + w.p);
+    height[y * N + x] = v / 26;
+  }
+  return normalsFrom(height, N, N, 1.6);
+}
+
+/** The car's rubber floor: dark, with flecks. */
+export function fleckFloor() {
+  const rnd = random(88);
+  return canvasTexture(512, 512, (x, W) => {
+    x.fillStyle = '#8b8c90'; x.fillRect(0, 0, W, W);
+    for (let i = 0; i < 5200; i++) {
+      x.fillStyle = ['#5d5e63', '#b9babd', '#74757a', '#a3a4a8', '#6d7078'][Math.floor(rnd() * 5)];
+      x.beginPath(); x.ellipse(rnd() * W, rnd() * W, 0.8 + rnd() * 2, 0.6 + rnd() * 1.2, rnd() * 3.1, 0, 7); x.fill();
+    }
+  }, { repeat: true });
+}
+
 /** A station name as a mask: white where the glass is painted. Drawn to fill its own box. */
 export function nameMask(text) {
   const label = text.toUpperCase();

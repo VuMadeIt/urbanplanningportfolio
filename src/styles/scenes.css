@@ -5,6 +5,8 @@
 .hero { position: relative; }
 /* the picture has its own frame, so the page never covers any of it: wall, yellow edge and floor all show */
 .hero-view { position: relative; height: 66svh; min-height: 400px; background: #1a1917; overflow: hidden; }
+/* an upright tablet: a wide picture, not a tall one */
+@media (min-width: 761px) { .hero-view { max-height: 74vw; } }
 .platform { display: none; background: #1a1917; overflow: hidden; }
 .is-intro .platform { display: block; position: fixed; inset: 0; z-index: 50; }
 .is-intro body { overflow: hidden; }

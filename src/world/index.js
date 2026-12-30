@@ -29,7 +29,14 @@ export async function createWorld({ still = false } = {}) {
   if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 needed');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const small = coarse || (navigator.hardwareConcurrency || 8) <= 4;
-  const q = { dpr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75), mirror: small ? 0.35 : 0.5, shadow: small ? 512 : 1024 };
+  const phone = coarse && Math.min(screen.width, screen.height) < 600;
+  // sharpness, and the most pixels it may shade. Phones have dense screens and small headers; tablets the other way round.
+  // Any device that cannot keep up lowers its own resolution as it runs (see frame).
+  const q = {
+    dpr: Math.min(window.devicePixelRatio || 1, phone ? 2 : small && !coarse ? 1.5 : 1.75),
+    pixels: phone ? 1.4e6 : coarse ? 2.1e6 : small ? 1.5e6 : 3.2e6,
+    mirror: small ? 0.35 : 0.5, shadow: small ? 512 : 1024,
+  };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -183,7 +190,8 @@ export async function createWorld({ still = false } = {}) {
 
   const BAR = 64; // the nav bar covers this many pixels at the top
   function pose(a) {
-    if (a >= 1) return { p: V(0, 1.55, 6.55), look: V(0, 1.4, -3.6), fov: a > 2 ? 38 : 42 + Math.max(0, 1.6 - a) * 12 };
+    // on a squarer screen the lens opens until both posters beside the name are in the picture
+    if (a >= 1) return { p: V(0, 1.55, 6.55), look: V(0, 1.4, -3.6), fov: a > 2 ? 38 : Math.max(42, (Math.atan(0.525 / a) * 360) / Math.PI) };
     return { p: V(0, 1.5, 4.7), look: V(0, 1.24, -3.6), fov: mix(56, 50, smooth(0.45, 1, a)) };
   }
 
@@ -197,8 +205,7 @@ export async function createWorld({ still = false } = {}) {
     const view = document.querySelector('.station.is-current .hero-view');
     headH = Math.min(H, (pinned ? landH : view?.clientHeight) || H); aspect = W / headH;
     canvas.dataset.k = String(resolution);
-    // never shade more than about 3.2 million pixels, however big the screen
-    const k = Math.min(q.dpr * resolution, Math.sqrt((small ? 1.3e6 : 3.2e6) / (W * H)));
+    const k = Math.min(q.dpr * resolution, Math.sqrt(q.pixels / (W * H)));
     const w = Math.max(2, Math.round(W * k)), h = Math.max(2, Math.round(H * k));
     renderer.setSize(w, h, false);
     lens.setSize(w, h);
@@ -362,13 +369,18 @@ export async function createWorld({ still = false } = {}) {
     aim(m);
     if (S.inside < 0.6) mirror();
     const fu = lens.film.material.uniforms;
-    fu.uExposure.value = 1.15 * S.exposure * (1 - S.dim * 0.35); fu.uFlash.value = S.flash; fu.uDark.value = S.dark;
+    fu.uExposure.value = 1.34 * S.exposure * (1 - S.dim * 0.35); fu.uFlash.value = S.flash; fu.uDark.value = S.dark;
     const ride = S.riding > 0.5;
     lens.shoot(scene, camera, { shift: still ? 0 : (ride ? -S.rideV : m.v) * SHUTTER, ride, train: [m.tail, m.nose + 0.05], time: S.time });
   }
 
   let scrolled = -1e4;
   window.addEventListener('scroll', () => { if (window.scrollY > 0) scrolled = performance.now(); }, { passive: true });
+  // On a touch screen nothing here answers a pointer, so after a few seconds the station settles and stops drawing.
+  // That is most of the battery. A touch, a ride or coming back to the page wakes it.
+  let calm = 1, woke = 0;
+  const wake = () => { woke = performance.now(); };
+  if (coarse) { window.addEventListener('touchstart', wake, { passive: true }); document.addEventListener('visibilitychange', wake); }
   let last = 0, slow = 0, frames = 0, skipFrame = false;
   function frame(now) {
     if (!running) return;
@@ -377,11 +389,16 @@ export async function createWorld({ still = false } = {}) {
     // while the page scrolls, the picture holds still and the page gets the whole frame
     if (!S.riding && now - scrolled < 140) { last = 0; return; }
     const busy = S.riding || S.passT >= 0;
+    if (coarse) {
+      if (busy || refit || needEnv) woke = now;
+      calm += ((now - woke < 9000 ? 1 : 0) - calm) * 0.05;
+      if (calm < 0.02) { last = 0; return; }
+    }
     // a header at rest only needs a gentle 30 frames a second
     if (!busy) { skipFrame = !skipFrame; if (skipFrame) return; }
     const raw = last ? (now - last) / 1000 : 1 / 60;
     last = now;
-    let dt = Math.min(raw, 0.1), m;
+    let dt = Math.min(raw, 0.1) * (busy ? 1 : calm), m;
     while (dt > 0) { const s = Math.min(dt, 1 / 90); m = step(s); dt -= s; }
     const vr = S.rideS; S.rideV = raw > 0 ? (vr - (S.prevS ?? vr)) / raw : 0; S.prevS = vr;
     draw(m);
