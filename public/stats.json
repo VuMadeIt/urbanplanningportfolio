@@ -60,10 +60,10 @@
   },
   "youtube": {
     "subscribers": 60,
-    "totalViews": 2395,
+    "totalViews": 2397,
     "videos": {
       "OzqEFPckPuE": 1369,
-      "0MCG_PvzqTc": 1026
+      "0MCG_PvzqTc": 1028
     },
     "source": "public"
   },
@@ -81,10 +81,10 @@
     "likes": 20247,
     "followers": 2448
   },
-  "updated": "2026-12-30T21:51:50.139Z",
+  "updated": "2026-12-31T00:48:11.973Z",
   "ok": {
-    "reels": 0,
-    "youtube": false,
+    "reels": 11,
+    "youtube": true,
     "tiktok": true,
     "instagram:liamvutoronto": false,
     "instagram:liamvuart": false
