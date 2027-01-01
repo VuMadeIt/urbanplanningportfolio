@@ -56,6 +56,8 @@ Plain HTML/CSS/JS with Vite, GSAP 3.15 (ScrollTrigger), Lenis and three.js (the 
   `src/subway.js` draws the full-screen picture up into that frame after the opening and each ride
 - Home starts with experience, as a plain list: a recruiter should get it in a minute
 - Plain white tile and simple type; no shine, no per-station styles, no eyebrows, no monospace, no shadows at rest
+- Tab icon: a 1 that is also an L, on the Line 1 circle. Change `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` in `public/`
+  together, and raise `?v=` in both pages
 - Station names are each station's `h1`; section titles are `h2`
 - `node .devin/skills/taste-skill/scripts/lint.mjs index.html src`: focus rings, inset button outlines, list rules and the test
   panel are known, accepted hits
