@@ -60,10 +60,10 @@
   },
   "youtube": {
     "subscribers": 60,
-    "totalViews": 2406,
+    "totalViews": 2415,
     "videos": {
-      "OzqEFPckPuE": 1374,
-      "0MCG_PvzqTc": 1032
+      "OzqEFPckPuE": 1378,
+      "0MCG_PvzqTc": 1037
     },
     "source": "public"
   },
@@ -81,7 +81,7 @@
     "likes": 20247,
     "followers": 2448
   },
-  "updated": "2027-01-02T03:34:42.856Z",
+  "updated": "2027-01-02T11:00:18.867Z",
   "ok": {
     "reels": 11,
     "youtube": true,
